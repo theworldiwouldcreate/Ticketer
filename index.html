@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TICKER — Virtual Movie Tickets</title>
+  <title>TICKETER — Virtual Movie Tickets</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d121d'/%3E%3Crect x='12' y='20' width='40' height='24' rx='5' transform='rotate(-12 32 32)' fill='none' stroke='%2360a5fa' stroke-width='3'/%3E%3Cpolygon points='28,27 28,37 37,32' fill='%23e2e8f0'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -25,7 +26,7 @@
     }
 
     [data-theme="dark"] {
-      --bg: #121622;
+      --bg: #10141f;
       --dock-outer: linear-gradient(145deg, #23293a, #131722);
       --dock-shadow: 0 22px 48px rgba(4, 7, 14, 0.72), inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
       --btn-surface: linear-gradient(145deg, #f1f5ff, #cbd5ec);
@@ -58,7 +59,7 @@
       height: 100vh;
       overflow-y: auto;
       scroll-behavior: smooth;
-      padding: 20px 14px 136px;
+      padding: 18px 14px 136px;
     }
 
     .canvas-scroll::-webkit-scrollbar { width: 4px; }
@@ -72,6 +73,7 @@
       margin: 0 auto;
     }
 
+    /* Brand Header with Custom TICKETER Logo Badge */
     .brand-header {
       display: flex;
       align-items: center;
@@ -80,11 +82,30 @@
       padding: 0 4px;
     }
 
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: radial-gradient(circle at 30% 25%, #1e293b, #090d16);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .brand-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.55rem;
+      font-size: 1.42rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
     }
 
@@ -113,7 +134,7 @@
 
     .ticket-slot {
       cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ticket-slot:hover {
@@ -126,29 +147,37 @@
       border-radius: 26px;
       overflow: hidden;
       background:
-        radial-gradient(circle at 85% 15%, var(--glow, rgba(59, 130, 246, 0.35)), transparent 55%),
+        radial-gradient(circle at 85% 12%, var(--glow, rgba(59, 130, 246, 0.38)), transparent 58%),
         linear-gradient(168deg, var(--c1, #1e293b) 0%, var(--c2, #090d16) 100%);
       box-shadow:
         0 18px 36px -8px var(--glow, rgba(59, 130, 246, 0.42)),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.32);
-      border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.22));
+      border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.24));
       color: #ffffff;
       user-select: none;
+      transform-style: preserve-3d;
     }
 
     .v-poster-zone {
       position: relative;
-      height: 205px;
+      height: 215px;
       width: 100%;
-      overflow: hidden;
+      overflow: visible;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 12px;
+      padding: 10px 12px 6px;
     }
 
     @media (max-width: 480px) {
-      .v-poster-zone { height: 176px; padding: 10px; }
+      .v-poster-zone { height: 185px; padding: 8px 10px 4px; }
+    }
+
+    .v-poster-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px 24px 0 0;
+      overflow: hidden;
     }
 
     .v-poster-img {
@@ -165,8 +194,8 @@
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.08) 0%,
-        rgba(0, 0, 0, 0.25) 48%,
+        rgba(0, 0, 0, 0.06) 0%,
+        rgba(0, 0, 0, 0.22) 55%,
         var(--c1, #0f172a) 98%
       );
     }
@@ -175,7 +204,7 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      z-index: 2;
+      z-index: 3;
       font-size: 8.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -187,62 +216,74 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    /* Separate Movie Title Logo */
-    .v-logo-wrap {
+    /* Separated 3D Levitating Movie Title Logo Stage */
+    .v-logo-stage {
       position: relative;
-      z-index: 2;
-      min-height: 44px;
+      z-index: 4;
+      margin: -26px 10px 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(15, 20, 32, 0.72), rgba(15, 20, 32, 0.42));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.55),
+        0 0 18px var(--glow, rgba(59, 130, 246, 0.35)),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
       display: flex;
-      align-items: flex-end;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      transform: translateZ(24px);
     }
 
     .v-title-logo {
-      max-height: 52px;
-      max-width: 90%;
+      max-height: 44px;
+      max-width: 92%;
       object-fit: contain;
-      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.9));
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
     }
 
     .v-title-wordmark {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.2rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+      line-height: 1.15;
+      text-align: center;
+      letter-spacing: 0.02em;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.9);
     }
 
-    /* Highlighted Theatre, Screen & Date Box */
+    /* Highlighted Theatre (Full Wrap, Never Cut Off), Screen & Date Box */
     .v-highlight-box {
       position: relative;
       z-index: 2;
       margin: 0 10px;
       padding: 9px 10px;
       border-radius: 15px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .v-theatre {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .v-screen-date-row {
-      margin-top: 5px;
+      margin-top: 6px;
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
     }
 
     .v-pill-badge {
-      font-size: 0.64rem;
+      font-size: 0.63rem;
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 7px;
@@ -252,7 +293,7 @@
     }
 
     .v-date-pill {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 7px;
@@ -309,16 +350,16 @@
     }
 
     .v-seats {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.2;
     }
 
     .v-booking-id {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-family: monospace;
       opacity: 0.85;
       margin-top: 3px;
@@ -343,7 +384,7 @@
       display: block;
     }
 
-    /* Levitating Focus Backdrop & 3D Flip */
+    /* Tall Rectangular Levitating Focus Backdrop & 3D Flip */
     @keyframes levitateFloat {
       0%, 100% { transform: translateY(0px) rotateX(0deg); }
       50% { transform: translateY(-9px) rotateX(1.5deg); }
@@ -353,7 +394,7 @@
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(6, 9, 17, 0.72);
+      background: rgba(6, 9, 17, 0.74);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       display: none;
@@ -369,9 +410,10 @@
       opacity: 1;
     }
 
+    /* Tall Ticket Proportions (Never Square) */
     .flip-stage {
       width: 100%;
-      max-width: 345px;
+      max-width: 300px;
       perspective: 1800px;
       animation: levitateFloat 4.2s ease-in-out infinite;
     }
@@ -396,15 +438,17 @@
 
     .flip-face .v-ticket {
       box-shadow:
-        0 32px 65px rgba(0, 0, 0, 0.75),
-        0 0 40px var(--glow, rgba(59, 130, 246, 0.45));
+        0 34px 70px rgba(0, 0, 0, 0.78),
+        0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
     }
 
-    .flip-face .v-poster-zone { height: 220px; }
+    /* Taller Poster Zone in Focus Mode so the Ticket Keeps Vertical Proportions */
+    .flip-face .v-poster-zone { height: 270px; }
+    .flip-face .v-logo-stage { margin: -30px 12px 10px; min-height: 54px; }
+    .flip-face .v-title-logo { max-height: 52px; }
     .flip-face .v-perforation::before,
     .flip-face .v-perforation::after { background: #0d111c; }
 
-    /* Scrollable Back Face so Delete & All Details are Always Reachable */
     .flip-back {
       position: absolute;
       inset: 0;
@@ -413,9 +457,9 @@
       background: linear-gradient(160deg, var(--c1, #1e293b), var(--c2, #090d16));
       border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.25));
       box-shadow:
-        0 32px 65px rgba(0, 0, 0, 0.75),
-        0 0 40px var(--glow, rgba(59, 130, 246, 0.45));
-      padding: 16px;
+        0 34px 70px rgba(0, 0, 0, 0.78),
+        0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
+      padding: 18px 16px;
       color: #ffffff;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -438,7 +482,7 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       min-height: 100%;
     }
 
@@ -455,7 +499,7 @@
     .back-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 8px;
     }
 
     .back-stat {
@@ -471,7 +515,8 @@
       font-size: 0.78rem;
       font-weight: 700;
       margin-top: 2px;
-      line-height: 1.25;
+      line-height: 1.28;
+      word-break: break-word;
     }
 
     .back-actions {
@@ -479,7 +524,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
 
@@ -692,7 +737,19 @@
   <main class="canvas-scroll">
     <div class="app-shell">
       <header class="brand-header">
-        <div class="brand-title">TICKER</div>
+        <div class="brand-lockup">
+          <div class="brand-logo-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
+              <g transform="rotate(-12 18 18)">
+                <rect x="4" y="8" width="28" height="20" rx="4" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+                <line x1="25" y1="9" x2="25" y2="27" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="2.5 2"/>
+                <rect x="10" y="13" width="11" height="10" rx="2" fill="#e2e8f0"/>
+                <polygon points="14,15.5 14,20.5 18.5,18" fill="#1e3a8a"/>
+              </g>
+            </svg>
+          </div>
+          <div class="brand-title">TICKETER</div>
+        </div>
         <div class="ticket-count-pill" id="ticketCountPill">0 Tickets</div>
       </header>
 
@@ -779,12 +836,12 @@
 
         <div class="field">
           <label>Day & Date</label>
-          <input type="text" id="fDateText" placeholder="e.g. Fri, 01 Aug" required />
+          <input type="text" id="fDateText" placeholder="e.g. Sun, 5 Jun" required />
         </div>
 
         <div class="field">
           <label>Show Time</label>
-          <input type="text" id="fTime" placeholder="e.g. 04:05 PM" />
+          <input type="text" id="fTime" placeholder="e.g. 02:15 PM" />
         </div>
 
         <div class="field">
@@ -839,7 +896,7 @@
 
       <div class="field full">
         <label>Custom JSON File Name</label>
-        <input type="text" id="jsonFileName" value="ticker-tickets" />
+        <input type="text" id="jsonFileName" value="ticketer-tickets" />
       </div>
 
       <div class="btn-row">
@@ -863,7 +920,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticker_virtual_tickets_v2';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v3';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -901,19 +958,18 @@
 
     function makeQrSvg(text) {
       const qr = qrcode(0, 'M');
-      qr.addData(text || 'TICKER');
+      qr.addData(text || 'TICKETER');
       qr.make();
       return qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
     }
 
-    // Extracts rich, vibrant poster-matched theme colors even from dark/moody posters
     async function extractPosterTheme(imgUrl) {
       const fallback = {
         c1: '#1e293b',
         c2: '#090d16',
         accent: '#d97706',
         glow: 'rgba(217, 119, 6, 0.45)',
-        borderGlow: 'rgba(245, 158, 11, 0.4)'
+        borderGlow: 'rgba(245, 158, 11, 0.42)'
       };
       if (!imgUrl) return fallback;
 
@@ -938,7 +994,6 @@
               const min = Math.min(r, g, b);
               const sat = max === 0 ? 0 : (max - min) / max;
               const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-              // Prefer saturated, mid-to-bright poster tones (golds, reds, teals, blues)
               const score = sat * 2.2 + (luma > 0.18 && luma < 0.85 ? 0.6 : 0);
               if (score > bestScore) {
                 bestScore = score;
@@ -947,7 +1002,6 @@
             }
 
             const avgR = sumR / count, avgG = sumG / count, avgB = sumB / count;
-            // Boost accent brightness if poster is overall dark
             const boost = Math.max(1.25, 145 / Math.max(40, Math.max(bestR, bestG, bestB)));
             const aR = Math.min(245, Math.round(bestR * boost));
             const aG = Math.min(245, Math.round(bestG * boost));
@@ -1025,11 +1079,14 @@
       return `
         <article class="v-ticket" style="${vars}">
           <div class="v-poster-zone">
-            ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" />` : ''}
-            <div class="v-poster-fade"></div>
+            <div class="v-poster-clip">
+              ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" />` : ''}
+              <div class="v-poster-fade"></div>
+            </div>
             <span class="v-platform-tag">${t.platform}</span>
-            <div class="v-logo-wrap">${logoHtml}</div>
           </div>
+
+          <div class="v-logo-stage">${logoHtml}</div>
 
           <div class="v-highlight-box">
             <div class="v-theatre">${t.theatre}</div>
@@ -1142,7 +1199,7 @@
       document.getElementById('focusBackdrop').classList.remove('active');
     });
 
-    // Smarter OCR Extraction (ignores poster thumbnail noise & edge text)
+    // Multi-Layout Ticket OCR Parser (handles standard BMS, M-Ticket, District & Single-Screen tickets)
     document.getElementById('ticketFileInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1172,8 +1229,16 @@
           const langMatch = text.match(/\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i);
           if (langMatch) document.getElementById('fLang').value = langMatch[1];
 
-          const screenMatch = text.match(/(SCREEN\s*\d+[^\n]*|AUDI\s*\d+[^\n]*)/i);
-          if (screenMatch) document.getElementById('fScreen').value = screenMatch[1].trim();
+          // Screen detection (handles "SCREEN 6 EPIQ" or single-screen layouts where venue sits under SCREEN)
+          const screenIdx = lines.findIndex(l => /^SCREEN\b/i.test(l));
+          if (screenIdx !== -1) {
+            const sameLineVal = lines[screenIdx].replace(/^SCREEN[:\s]*/i, '').trim();
+            if (sameLineVal && /^\d+/.test(sameLineVal)) {
+              document.getElementById('fScreen').value = 'SCREEN ' + sameLineVal;
+            } else if (lines[screenIdx + 1] && /theatre|cinemas|inox|pvr/i.test(lines[screenIdx + 1])) {
+              document.getElementById('fScreen').value = 'Single Screen';
+            }
+          }
 
           const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9]{4,14})/i);
           if (idMatch) document.getElementById('fBookingId').value = idMatch[1].trim();
@@ -1184,7 +1249,8 @@
           const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3})/);
           if (dateMatch) document.getElementById('fDateText').value = dateMatch[1];
 
-          const theatreLine = lines.find(l => /(cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
+          // Theatre detection (includes "Theatre" in addition to Cinemas/Multiplex/INOX/PVR)
+          const theatreLine = lines.find(l => /(theatre|theater|cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
           if (theatreLine) {
             document.getElementById('fTheatre').value = theatreLine
               .replace(/^[^A-Za-z]+/, '')
@@ -1197,7 +1263,7 @@
             document.getElementById('fSeats').value = seatLine.replace(/^[^A-Za-z0-9]+/, '').trim();
           }
 
-          // Pick cleanest title candidate above language line (filtering out short OCR noise like "SEP Q")
+          // Title detection: look above language/certificate line, skipping garbage OCR characters
           const langIdx = lines.findIndex(l => /\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i.test(l));
           if (langIdx > 0) {
             for (let i = langIdx - 1; i >= Math.max(0, langIdx - 3); i--) {
@@ -1205,14 +1271,14 @@
                 .replace(/\s*\([^)]*\)\s*$/, '')
                 .replace(/^[^A-Za-z0-9]+/, '')
                 .trim();
-              if (cleaned.length >= 3 && !/your ticket|m-ticket|watch trailer|box office|sep q/i.test(cleaned)) {
+              const hasRealWord = /[A-Za-z]{3,}/.test(cleaned) && !/\d/.test(cleaned.slice(0, 2));
+              if (hasRealWord && !/your ticket|m-ticket|watch trailer|box office|scan qr/i.test(cleaned)) {
                 document.getElementById('fTitle').value = cleaned;
                 break;
               }
             }
           }
 
-          // Leave Year blank so user enters it intentionally
           document.getElementById('fYear').value = '';
           status.textContent = 'Extracted! Enter the Year & confirm title.';
         } catch {
@@ -1282,7 +1348,7 @@
     });
 
     document.getElementById('downloadJsonBtn').addEventListener('click', () => {
-      const name = (document.getElementById('jsonFileName').value.trim() || 'ticker-tickets').replace(/\.json$/i, '');
+      const name = (document.getElementById('jsonFileName').value.trim() || 'ticketer-tickets').replace(/\.json$/i, '');
       const blob = new Blob([JSON.stringify(tickets, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
