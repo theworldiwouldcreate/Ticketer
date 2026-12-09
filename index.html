@@ -25,9 +25,9 @@
     }
 
     [data-theme="dark"] {
-      --bg: #141824;
+      --bg: #121622;
       --dock-outer: linear-gradient(145deg, #23293a, #131722);
-      --dock-shadow: 0 22px 48px rgba(4, 7, 14, 0.7), inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
+      --dock-shadow: 0 22px 48px rgba(4, 7, 14, 0.72), inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
       --btn-surface: linear-gradient(145deg, #f1f5ff, #cbd5ec);
       --btn-shadow: 0 10px 22px rgba(4, 7, 14, 0.5), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(100, 116, 139, 0.35);
       --btn-icon: #334155;
@@ -54,12 +54,11 @@
       transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* Smooth Scroll Canvas */
     .canvas-scroll {
       height: 100vh;
       overflow-y: auto;
       scroll-behavior: smooth;
-      padding: 20px 14px 132px;
+      padding: 20px 14px 136px;
     }
 
     .canvas-scroll::-webkit-scrollbar { width: 4px; }
@@ -73,7 +72,6 @@
       margin: 0 auto;
     }
 
-    /* Clean Brand Header */
     .brand-header {
       display: flex;
       align-items: center;
@@ -84,9 +82,9 @@
 
     .brand-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
     }
 
@@ -110,33 +108,37 @@
 
     @media (max-width: 480px) {
       .ticket-columns { gap: 11px; }
-      .canvas-scroll { padding: 14px 10px 128px; }
+      .canvas-scroll { padding: 14px 10px 130px; }
     }
 
     .ticket-slot {
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
     }
 
-    .ticket-slot:active {
-      transform: scale(0.97);
+    .ticket-slot:hover {
+      transform: translateY(-5px) scale(1.015);
     }
 
     /* Poster-Themed Virtual Ticket */
     .v-ticket {
       position: relative;
-      border-radius: 24px;
+      border-radius: 26px;
       overflow: hidden;
-      background: linear-gradient(165deg, var(--c1, #1e293b), var(--c2, #090d16));
-      box-shadow: 0 16px 32px -10px var(--glow, rgba(59, 130, 246, 0.38));
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background:
+        radial-gradient(circle at 85% 15%, var(--glow, rgba(59, 130, 246, 0.35)), transparent 55%),
+        linear-gradient(168deg, var(--c1, #1e293b) 0%, var(--c2, #090d16) 100%);
+      box-shadow:
+        0 18px 36px -8px var(--glow, rgba(59, 130, 246, 0.42)),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.32);
+      border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.22));
       color: #ffffff;
       user-select: none;
     }
 
     .v-poster-zone {
       position: relative;
-      height: 196px;
+      height: 205px;
       width: 100%;
       overflow: hidden;
       display: flex;
@@ -146,7 +148,7 @@
     }
 
     @media (max-width: 480px) {
-      .v-poster-zone { height: 168px; padding: 10px; }
+      .v-poster-zone { height: 176px; padding: 10px; }
     }
 
     .v-poster-img {
@@ -155,7 +157,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 20%;
+      object-position: center 18%;
     }
 
     .v-poster-fade {
@@ -163,9 +165,9 @@
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.12) 0%,
-        rgba(0, 0, 0, 0.35) 50%,
-        var(--c1, #0f172a) 99%
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(0, 0, 0, 0.25) 48%,
+        var(--c1, #0f172a) 98%
       );
     }
 
@@ -174,7 +176,7 @@
       top: 10px;
       right: 10px;
       z-index: 2;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -182,30 +184,32 @@
       border-radius: 99px;
       background: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
+    /* Separate Movie Title Logo */
     .v-logo-wrap {
       position: relative;
       z-index: 2;
-      min-height: 40px;
+      min-height: 44px;
       display: flex;
       align-items: flex-end;
     }
 
     .v-title-logo {
-      max-height: 48px;
-      max-width: 88%;
+      max-height: 52px;
+      max-width: 90%;
       object-fit: contain;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.9));
     }
 
     .v-title-wordmark {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      line-height: 1.12;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
     }
 
     /* Highlighted Theatre, Screen & Date Box */
@@ -215,14 +219,15 @@
       margin: 0 10px;
       padding: 9px 10px;
       border-radius: 15px;
-      background: rgba(255, 255, 255, 0.13);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
     }
 
     .v-theatre {
       font-size: 0.74rem;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
@@ -239,18 +244,19 @@
     .v-pill-badge {
       font-size: 0.64rem;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 7px;
       background: var(--accent, #2563eb);
       color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     .v-date-pill {
       font-size: 0.65rem;
-      font-weight: 600;
-      padding: 3px 7px;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 7px;
-      background: rgba(0, 0, 0, 0.42);
+      background: rgba(0, 0, 0, 0.45);
       color: #ffffff;
     }
 
@@ -280,7 +286,7 @@
     .v-dash-line {
       width: 100%;
       margin: 0 14px;
-      border-top: 2px dashed rgba(255, 255, 255, 0.22);
+      border-top: 2px dashed rgba(255, 255, 255, 0.26);
     }
 
     /* Stub & QR */
@@ -298,7 +304,7 @@
       font-size: 0.58rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      opacity: 0.72;
+      opacity: 0.74;
       font-weight: 700;
     }
 
@@ -337,37 +343,50 @@
       display: block;
     }
 
-    /* Focus Backdrop & 3D Flip */
+    /* Levitating Focus Backdrop & 3D Flip */
+    @keyframes levitateFloat {
+      0%, 100% { transform: translateY(0px) rotateX(0deg); }
+      50% { transform: translateY(-9px) rotateX(1.5deg); }
+    }
+
     .focus-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(8, 11, 20, 0.68);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 9, 17, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
     }
 
-    .focus-backdrop.active { display: flex; }
+    .focus-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
 
     .flip-stage {
       width: 100%;
       max-width: 345px;
-      perspective: 1600px;
+      perspective: 1800px;
+      animation: levitateFloat 4.2s ease-in-out infinite;
     }
 
     .flip-card-inner {
       position: relative;
       width: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.6s cubic-bezier(0.34, 1.32, 0.64, 1);
+      transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
       cursor: pointer;
     }
 
-    .flip-card-inner.flipped { transform: rotateY(180deg); }
+    .flip-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
 
     .flip-face {
       width: 100%;
@@ -375,25 +394,35 @@
       -webkit-backface-visibility: hidden;
     }
 
-    .flip-face .v-poster-zone { height: 235px; }
-    .flip-face .v-perforation::before,
-    .flip-face .v-perforation::after { background: #101522; }
+    .flip-face .v-ticket {
+      box-shadow:
+        0 32px 65px rgba(0, 0, 0, 0.75),
+        0 0 40px var(--glow, rgba(59, 130, 246, 0.45));
+    }
 
+    .flip-face .v-poster-zone { height: 220px; }
+    .flip-face .v-perforation::before,
+    .flip-face .v-perforation::after { background: #0d111c; }
+
+    /* Scrollable Back Face so Delete & All Details are Always Reachable */
     .flip-back {
       position: absolute;
       inset: 0;
       transform: rotateY(180deg);
-      border-radius: 24px;
+      border-radius: 26px;
       background: linear-gradient(160deg, var(--c1, #1e293b), var(--c2, #090d16));
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.7);
-      padding: 20px 18px;
+      border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.25));
+      box-shadow:
+        0 32px 65px rgba(0, 0, 0, 0.75),
+        0 0 40px var(--glow, rgba(59, 130, 246, 0.45));
+      padding: 16px;
       color: #ffffff;
-      overflow: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .back-watermark {
-      position: absolute;
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
@@ -401,6 +430,7 @@
       opacity: 0.14;
       filter: blur(8px);
       pointer-events: none;
+      border-radius: 26px;
     }
 
     .back-content {
@@ -408,40 +438,40 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      height: 100%;
+      gap: 9px;
+      min-height: 100%;
     }
 
     .timeline-chip {
       display: inline-flex;
       align-self: flex-start;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
       background: var(--accent, #2563eb);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
     }
 
     .back-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9px;
+      gap: 7px;
     }
 
     .back-stat {
-      padding: 9px 11px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .back-stat.full { grid-column: 1 / -1; }
 
     .back-stat-val {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       margin-top: 2px;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .back-actions {
@@ -449,24 +479,24 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .mini-btn {
-      padding: 6px 11px;
+      padding: 7px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .mini-btn.danger {
-      background: rgba(239, 68, 68, 0.35);
-      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(239, 68, 68, 0.45);
+      border-color: rgba(248, 113, 113, 0.65);
     }
 
     /* Bottom Tactile Dock */
@@ -558,7 +588,6 @@
       font-weight: 800;
     }
 
-    /* Distinct Separated Upload Card */
     .upload-card {
       display: flex;
       align-items: center;
@@ -671,7 +700,7 @@
     </div>
   </main>
 
-  <!-- Focus + 3D Flip Stage -->
+  <!-- Levitating Focus + 3D Flip Stage -->
   <div class="focus-backdrop" id="focusBackdrop">
     <div class="flip-stage" id="flipStage">
       <div class="flip-card-inner" id="flipCardInner">
@@ -730,22 +759,22 @@
       <form id="ticketForm" class="form-grid">
         <div class="field full">
           <label>Movie Title</label>
-          <input type="text" id="fTitle" placeholder="Detected movie title" required />
+          <input type="text" id="fTitle" placeholder="Movie title" required />
         </div>
 
         <div class="field full">
           <label>Theatre Name</label>
-          <input type="text" id="fTheatre" placeholder="Detected theatre name" required />
+          <input type="text" id="fTheatre" placeholder="Theatre name" required />
         </div>
 
         <div class="field">
           <label>Screen / Format</label>
-          <input type="text" id="fScreen" placeholder="e.g. SCREEN 6 EPIQ" required />
+          <input type="text" id="fScreen" placeholder="Screen & format" required />
         </div>
 
         <div class="field">
-          <label>Year (If missing on ticket)</label>
-          <input type="number" id="fYear" min="1950" max="2035" value="2025" required />
+          <label>Year (Enter manually)</label>
+          <input type="number" id="fYear" min="1950" max="2035" placeholder="YYYY" required />
         </div>
 
         <div class="field">
@@ -760,7 +789,7 @@
 
         <div class="field">
           <label>Seats</label>
-          <input type="text" id="fSeats" placeholder="Seat numbers / tier" />
+          <input type="text" id="fSeats" placeholder="Seat numbers" />
         </div>
 
         <div class="field">
@@ -779,7 +808,7 @@
         </div>
 
         <div class="field">
-          <label>Language / Release Hint</label>
+          <label>Language Hint</label>
           <input type="text" id="fLang" placeholder="e.g. Telugu" />
         </div>
 
@@ -877,42 +906,73 @@
       return qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
     }
 
-    async function extractColors(imgUrl) {
+    // Extracts rich, vibrant poster-matched theme colors even from dark/moody posters
+    async function extractPosterTheme(imgUrl) {
+      const fallback = {
+        c1: '#1e293b',
+        c2: '#090d16',
+        accent: '#d97706',
+        glow: 'rgba(217, 119, 6, 0.45)',
+        borderGlow: 'rgba(245, 158, 11, 0.4)'
+      };
+      if (!imgUrl) return fallback;
+
       return new Promise((resolve) => {
-        if (!imgUrl) {
-          resolve({ c1: '#1e3a8a', c2: '#090d16', accent: '#3b82f6', glow: 'rgba(59,130,246,0.4)' });
-          return;
-        }
         const img = new Image();
         img.crossOrigin = 'Anonymous';
         img.onload = () => {
           try {
             const c = document.createElement('canvas');
-            c.width = 32; c.height = 32;
+            c.width = 48; c.height = 48;
             const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, 32, 32);
-            const d = ctx.getImageData(0, 0, 32, 32).data;
-            let r = 0, g = 0, b = 0, n = 0;
+            ctx.drawImage(img, 0, 0, 48, 48);
+            const d = ctx.getImageData(0, 0, 48, 48).data;
+
+            let bestR = 180, bestG = 120, bestB = 45, bestScore = -1;
+            let sumR = 0, sumG = 0, sumB = 0, count = 0;
+
             for (let i = 0; i < d.length; i += 16) {
-              r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              sumR += r; sumG += g; sumB += b; count++;
+              const max = Math.max(r, g, b);
+              const min = Math.min(r, g, b);
+              const sat = max === 0 ? 0 : (max - min) / max;
+              const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+              // Prefer saturated, mid-to-bright poster tones (golds, reds, teals, blues)
+              const score = sat * 2.2 + (luma > 0.18 && luma < 0.85 ? 0.6 : 0);
+              if (score > bestScore) {
+                bestScore = score;
+                bestR = r; bestG = g; bestB = b;
+              }
             }
-            r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+
+            const avgR = sumR / count, avgG = sumG / count, avgB = sumB / count;
+            // Boost accent brightness if poster is overall dark
+            const boost = Math.max(1.25, 145 / Math.max(40, Math.max(bestR, bestG, bestB)));
+            const aR = Math.min(245, Math.round(bestR * boost));
+            const aG = Math.min(245, Math.round(bestG * boost));
+            const aB = Math.min(245, Math.round(bestB * boost));
+
+            const c1R = Math.max(24, Math.round(avgR * 0.55 + aR * 0.25));
+            const c1G = Math.max(22, Math.round(avgG * 0.55 + aG * 0.25));
+            const c1B = Math.max(28, Math.round(avgB * 0.55 + aB * 0.25));
+
             resolve({
-              c1: `rgb(${Math.max(24, Math.round(r * 0.65))}, ${Math.max(24, Math.round(g * 0.65))}, ${Math.max(32, Math.round(b * 0.65))})`,
-              c2: `rgb(${Math.max(8, Math.round(r * 0.18))}, ${Math.max(10, Math.round(g * 0.18))}, ${Math.max(14, Math.round(b * 0.2))})`,
-              accent: `rgb(${Math.min(255, r + 70)}, ${Math.min(255, g + 70)}, ${Math.min(255, b + 85)})`,
-              glow: `rgba(${r}, ${g}, ${b}, 0.45)`
+              c1: `rgb(${c1R}, ${c1G}, ${c1B})`,
+              c2: `rgb(${Math.max(10, Math.round(c1R * 0.3))}, ${Math.max(10, Math.round(c1G * 0.3))}, ${Math.max(14, Math.round(c1B * 0.32))})`,
+              accent: `rgb(${aR}, ${aG}, ${aB})`,
+              glow: `rgba(${aR}, ${aG}, ${aB}, 0.46)`,
+              borderGlow: `rgba(${aR}, ${aG}, ${aB}, 0.42)`
             });
           } catch {
-            resolve({ c1: '#1e3a8a', c2: '#090d16', accent: '#3b82f6', glow: 'rgba(59,130,246,0.4)' });
+            resolve(fallback);
           }
         };
-        img.onerror = () => resolve({ c1: '#1e3a8a', c2: '#090d16', accent: '#3b82f6', glow: 'rgba(59,130,246,0.4)' });
+        img.onerror = () => resolve(fallback);
         img.src = imgUrl;
       });
     }
 
-    // Smart TMDB lookup that prioritizes language (e.g. Telugu 'te') and release year
     async function fetchMovieMedia(title, langHint, year) {
       const langMap = { telugu: 'te', hindi: 'hi', tamil: 'ta', kannada: 'kn', malayalam: 'ml', english: 'en' };
       const isoLang = langMap[(langHint || '').toLowerCase().trim()] || '';
@@ -925,16 +985,15 @@
         const results = data.results || [];
         if (!results.length) return { poster: '', logo: '' };
 
-        // Score candidates by original_language match + release year proximity
         const targetYear = parseInt(year, 10);
         const scored = results.map(m => {
           let score = 0;
-          if (isoLang && m.original_language === isoLang) score += 100;
+          if (isoLang && m.original_language === isoLang) score += 120;
           const mYear = parseInt((m.release_date || '').slice(0, 4), 10);
           if (!isNaN(targetYear) && !isNaN(mYear)) {
-            score -= Math.abs(targetYear - mYear) * 5;
+            score -= Math.abs(targetYear - mYear) * 8;
           }
-          if (m.poster_path) score += 10;
+          if (m.poster_path) score += 12;
           return { m, score };
         }).sort((a, b) => b.score - a.score);
 
@@ -958,7 +1017,7 @@
     }
 
     function renderTicketFront(t) {
-      const vars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};--glow:${t.colors.glow};`;
+      const vars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};--glow:${t.colors.glow};--borderGlow:${t.colors.borderGlow || 'rgba(255,255,255,0.22)'};`;
       const logoHtml = t.logo
         ? `<img class="v-title-logo" src="${t.logo}" alt="${t.title}" crossorigin="anonymous" />`
         : `<div class="v-title-wordmark">${t.title}</div>`;
@@ -1008,7 +1067,6 @@
       });
     }
 
-    // Tap 1: Focus & Blur Background | Tap 2: Smooth 3D Flip
     function openTicketFocus(id) {
       const t = tickets.find(item => item.id === id);
       if (!t) return;
@@ -1021,14 +1079,14 @@
       inner.classList.remove('flipped');
       front.innerHTML = renderTicketFront(t);
 
-      const vars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};`;
+      const vars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};--glow:${t.colors.glow};--borderGlow:${t.colors.borderGlow || 'rgba(255,255,255,0.22)'};`;
       back.setAttribute('style', vars);
       back.innerHTML = `
         ${t.poster ? `<img class="back-watermark" src="${t.poster}" alt="" crossorigin="anonymous" />` : ''}
         <div class="back-content">
           <div>
             <div class="timeline-chip">${getRelativeTimeline(t.dateText, t.year)}</div>
-            <h3 style="font-size:1.2rem;font-weight:800;margin-top:9px;">${t.title}</h3>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:8px;">${t.title}</h3>
           </div>
 
           <div class="back-grid">
@@ -1059,8 +1117,8 @@
           </div>
 
           <div class="back-actions">
-            <span style="font-size:0.68rem;opacity:0.75;">Tap card to flip</span>
-            <button class="mini-btn danger" id="delTicketBtn">Delete</button>
+            <span style="font-size:0.68rem;opacity:0.78;">Tap card to flip</span>
+            <button class="mini-btn danger" id="delTicketBtn">Delete Ticket</button>
           </div>
         </div>
       `;
@@ -1084,7 +1142,7 @@
       document.getElementById('focusBackdrop').classList.remove('active');
     });
 
-    // Ticket Screenshot Upload -> QR + OCR Auto-Fill
+    // Smarter OCR Extraction (ignores poster thumbnail noise & edge text)
     document.getElementById('ticketFileInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1123,12 +1181,15 @@
           const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
           if (timeMatch) document.getElementById('fTime').value = timeMatch[1].toUpperCase();
 
-          const dateMatch = text.match(/([A-Za-z]{3},\s*\d{1,2}\s*[A-Za-z]{3})/);
+          const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3})/);
           if (dateMatch) document.getElementById('fDateText').value = dateMatch[1];
 
           const theatreLine = lines.find(l => /(cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
           if (theatreLine) {
-            document.getElementById('fTheatre').value = theatreLine.replace(/^[^A-Za-z]+/, '').trim();
+            document.getElementById('fTheatre').value = theatreLine
+              .replace(/^[^A-Za-z]+/, '')
+              .replace(/\s+\d$/, '')
+              .trim();
           }
 
           const seatLine = lines.find(l => /(loungers|gold|balcony|executive|recliner|silver|classic)/i.test(l));
@@ -1136,37 +1197,44 @@
             document.getElementById('fSeats').value = seatLine.replace(/^[^A-Za-z0-9]+/, '').trim();
           }
 
-          // Movie title typically sits right above language/format line
-          const langIdx = lines.findIndex(l => /(Telugu|Hindi|Tamil|Kannada|Malayalam|English)/i.test(l));
+          // Pick cleanest title candidate above language line (filtering out short OCR noise like "SEP Q")
+          const langIdx = lines.findIndex(l => /\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i.test(l));
           if (langIdx > 0) {
-            const candidateTitle = lines[langIdx - 1].replace(/\s*\([^)]*\)\s*$/, '').trim();
-            if (candidateTitle && !/your ticket|m-ticket/i.test(candidateTitle)) {
-              document.getElementById('fTitle').value = candidateTitle;
+            for (let i = langIdx - 1; i >= Math.max(0, langIdx - 3); i--) {
+              const cleaned = lines[i]
+                .replace(/\s*\([^)]*\)\s*$/, '')
+                .replace(/^[^A-Za-z0-9]+/, '')
+                .trim();
+              if (cleaned.length >= 3 && !/your ticket|m-ticket|watch trailer|box office|sep q/i.test(cleaned)) {
+                document.getElementById('fTitle').value = cleaned;
+                break;
+              }
             }
           }
 
-          status.textContent = 'Extracted! Check Year & create ticket.';
+          // Leave Year blank so user enters it intentionally
+          document.getElementById('fYear').value = '';
+          status.textContent = 'Extracted! Enter the Year & confirm title.';
         } catch {
-          status.textContent = 'QR scanned — verify fields & create ticket.';
+          status.textContent = 'QR scanned — fill details & enter Year.';
         }
       };
       img.src = URL.createObjectURL(file);
     });
 
-    // Create Ticket & Close Modal Immediately
     document.getElementById('ticketForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('createTicketBtn');
       const status = document.getElementById('scanStatus');
       btn.disabled = true;
-      status.textContent = 'Building poster ticket...';
+      status.textContent = 'Creating poster-themed ticket...';
 
       const title = document.getElementById('fTitle').value.trim();
       const lang = document.getElementById('fLang').value.trim();
       const year = document.getElementById('fYear').value.trim();
 
       const media = await fetchMovieMedia(title, lang, year);
-      const colors = await extractColors(media.poster);
+      const colors = await extractPosterTheme(media.poster);
 
       const ticket = {
         id: 'tk_' + Date.now(),
@@ -1189,9 +1257,7 @@
       tickets.unshift(ticket);
       renderGrid();
 
-      // Close modal cleanly right after creation
       e.target.reset();
-      document.getElementById('fYear').value = new Date().getFullYear();
       status.textContent = '';
       btn.disabled = false;
       document.getElementById('addModal').classList.remove('open');
@@ -1199,6 +1265,8 @@
 
     // Dock Controls
     document.getElementById('openAddBtn').addEventListener('click', () => {
+      document.getElementById('ticketForm').reset();
+      document.getElementById('scanStatus').textContent = '';
       document.getElementById('addModal').classList.add('open');
     });
     document.getElementById('closeAddBtn').addEventListener('click', () => {
