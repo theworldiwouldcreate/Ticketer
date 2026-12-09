@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CineVault — Virtual Movie Tickets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Free Client-Side Libraries: QR Reader, QR Generator, OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --dock-outer: linear-gradient(145deg, #f8faff, #e2e8f8);
+      --dock-shadow: 0 20px 45px rgba(30, 41, 82, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      --btn-surface: linear-gradient(145deg, #f4f7ff, #dce3f5);
+      --btn-shadow: 0 8px 18px rgba(30, 41, 82, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.95), inset 0 -2px 4px rgba(148, 163, 184, 0.25);
+      --btn-icon: #64748b;
+      --modal-bg: rgba(248, 250, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --input-bg: rgba(226, 232, 248, 0.7);
+      --border-subtle: rgba(148, 163, 184, 0.28);
+    }
+
+    [data-theme="dark"] {
+      --bg: #1d2230;
+      --dock-outer: linear-gradient(145deg, #272d3f, #171b26);
+      --dock-shadow: 0 24px 50px rgba(5, 8, 15, 0.65), inset 0 1.5px 2px rgba(255, 255, 255, 0.12);
+      --btn-surface: linear-gradient(145deg, #eef2ff, #cfd8ee);
+      --btn-shadow: 0 10px 22px rgba(5, 8, 15, 0.45), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(100, 116, 139, 0.35);
+      --btn-icon: #64748b;
+      --modal-bg: rgba(29, 34, 48, 0.92);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --input-bg: rgba(15, 19, 29, 0.65);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Smooth Two-Column Ticket Canvas */
+    .canvas-scroll {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      padding: 24px 16px 140px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .canvas-scroll::-webkit-scrollbar { width: 5px; }
+    .canvas-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 99px;
+    }
+
+    .ticket-columns {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-content: start;
+    }
+
+    @media (max-width: 540px) {
+      .ticket-columns {
+        gap: 12px;
+        padding: 0 2px;
+      }
+      .canvas-scroll {
+        padding: 16px 10px 135px;
+      }
+    }
+
+    /* Ticket Card Wrapper */
+    .ticket-slot {
+      perspective: 1400px;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .ticket-slot:hover {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    /* Virtual Ticket Visual Design */
+    .v-ticket {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(165deg, var(--c1, #1e1b4b), var(--c2, #0f172a));
+      box-shadow: 0 18px 38px -10px var(--glow, rgba(37, 99, 235, 0.45)),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Poster Hero Top */
+    .v-poster-zone {
+      position: relative;
+      height: 215px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .v-poster-zone { height: 175px; padding: 10px; }
+    }
+
+    .v-poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      transform: scale(1.03);
+    }
+
+    .v-poster-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.12) 0%,
+        rgba(0, 0, 0, 0.28) 45%,
+        var(--c1, #0f172a) 98%
+      );
+    }
+
+    .v-platform-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    /* Separate Movie Title Logo */
+    .v-logo-wrap {
+      position: relative;
+      z-index: 2;
+      min-height: 46px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .v-title-logo {
+      max-height: 54px;
+      max-width: 88%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.75));
+    }
+
+    .v-title-wordmark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Highlighted Theatre + Screen + Date Pill */
+    .v-highlight-box {
+      position: relative;
+      z-index: 2;
+      margin: 0 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .v-theatre {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .v-screen-date-row {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v-pill-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--accent, #3b82f6);
+      color: #ffffff;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .v-date-pill {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* Perforated Tear Line */
+    .v-perforation {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      margin: 4px 0;
+    }
+
+    .v-perforation::before,
+    .v-perforation::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg);
+      transition: background 0.35s ease;
+    }
+
+    .v-perforation::before { left: -10px; }
+    .v-perforation::after { right: -10px; }
+
+    .v-dash-line {
+      width: 100%;
+      margin: 0 16px;
+      border-top: 2px dashed rgba(255, 255, 255, 0.24);
+    }
+
+    /* Bottom Stub: Seats + Crisp QR */
+    .v-stub {
+      padding: 4px 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .v-stub-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .v-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      font-weight: 700;
+    }
+
+    .v-seats {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .v-booking-id {
+      font-size: 0.68rem;
+      font-family: monospace;
+      opacity: 0.82;
+      margin-top: 4px;
+    }
+
+    .v-qr-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .v-qr-box canvas, .v-qr-box img {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 8px;
+    }
+
+    /* Focus Backdrop & 3D Flip Overlay */
+    .focus-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 14, 24, 0.58);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .focus-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .flip-stage {
+      width: 100%;
+      max-width: 350px;
+      perspective: 1600px;
+      transform: scale(0.84) translateY(24px);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .focus-backdrop.active .flip-stage {
+      transform: scale(1) translateY(0);
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.34, 1.36, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .flip-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      width: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flip-face .v-poster-zone { height: 250px; }
+    .flip-face .v-perforation::before,
+    .flip-face .v-perforation::after {
+      background: #141926;
+    }
+
+    .flip-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      border-radius: 26px;
+      background: linear-gradient(160deg, var(--c1, #1e1b4b), var(--c2, #090d16));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.65);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .back-watermark {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.14;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .back-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .timeline-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--accent, #3b82f6);
+      font-size: 0.75rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .back-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .back-stat {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .back-stat.full { grid-column: 1 / -1; }
+
+    .back-stat-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .back-actions {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .mini-action-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-action-btn.danger {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    /* Reference Image 3D Tactile Floating Bottom Dock */
+    .bottom-dock-wrap {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+    }
+
+    .tactile-dock {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 30px;
+      background: var(--dock-outer);
+      box-shadow: var(--dock-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .dock-tile {
+      width: 64px;
+      height: 64px;
+      border-radius: 21px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--btn-surface);
+      box-shadow: var(--btn-shadow);
+      color: var(--btn-icon);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .dock-tile:active {
+      transform: scale(0.92);
+    }
+
+    /* Electric Cobalt Active Tile from Dribbble Reference */
+    .dock-tile.primary-add {
+      width: 72px;
+      height: 72px;
+      border-radius: 23px;
+      background: radial-gradient(circle at 30% 25%, #60a5fa 0%, #2563eb 52%, #1d4ed8 100%);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.55),
+                  inset 0 2px 5px rgba(255, 255, 255, 0.75),
+                  inset 0 -3px 6px rgba(15, 23, 42, 0.45);
+      color: #ffffff;
+    }
+
+    .dock-tile svg {
+      width: 26px;
+      height: 26px;
+      stroke-width: 2.3;
+    }
+
+    .dock-tile.primary-add svg {
+      width: 32px;
+      height: 32px;
+      stroke-width: 2.8;
+    }
+
+    /* Modals (Add Ticket & JSON Import/Export) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 14, 24, 0.65);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 28px;
+      background: var(--modal-bg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      padding: 22px;
+      color: var(--text-primary);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drop-zone {
+      border: 2px dashed rgba(59, 130, 246, 0.55);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(37, 99, 235, 0.08);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .action-btn.blue {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .action-btn.ghost {
+      background: var(--input-bg);
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      color: #60a5fa;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Smooth Two-Column Virtual Tickets Canvas -->
+  <main class="canvas-scroll">
+    <section class="ticket-columns" id="ticketColumns"></section>
+  </main>
+
+  <!-- Focus & 3D Flip Stage -->
+  <div class="focus-backdrop" id="focusBackdrop">
+    <div class="flip-stage" id="flipStage">
+      <div class="flip-card-inner" id="flipCardInner">
+        <div class="flip-face flip-front" id="focusFront"></div>
+        <div class="flip-face flip-back" id="focusBack"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tactile 3D Floating Bottom Dock (Dribbble Reference Style) -->
+  <div class="bottom-dock-wrap">
+    <div class="tactile-dock">
+      <!-- Import / Export JSON -->
+      <button class="dock-tile" id="openJsonBtn" title="JSON Import / Export">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
+
+      <!-- Big Glowing Add (+) Button -->
+      <button class="dock-tile primary-add" id="openAddBtn" title="Add Movie Ticket">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+
+      <!-- Light / Dark Mode Switch -->
+      <button class="dock-tile" id="themeToggleBtn" title="Switch Light / Dark Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Add / Scan Ticket Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>Add Virtual Ticket</span>
+        <button class="mini-action-btn" id="closeAddBtn" style="color:var(--text-primary)">✕</button>
+      </div>
+
+      <label class="drop-zone" for="ticketFileInput">
+        <div style="font-weight:800;font-size:0.9rem;">Upload Ticket Screenshot</div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:4px;">BookMyShow • District • PVR • Cinépolis (Auto-scans QR & Text)</div>
+        <input type="file" id="ticketFileInput" accept="image/*" hidden />
+      </label>
+
+      <div class="status-pill" id="scanStatus"></div>
+
+      <form id="ticketForm" class="form-grid">
+        <div class="form-group full">
+          <label>Movie Title</label>
+          <input type="text" id="fTitle" placeholder="Movie title" required />
+        </div>
+        <div class="form-group full">
+          <label>Theatre Name</label>
+          <input type="text" id="fTheatre" placeholder="Theatre or multiplex name" required />
+        </div>
+        <div class="form-group">
+          <label>Screen & Format</label>
+          <input type="text" id="fScreen" placeholder="Screen number or format" required />
+        </div>
+        <div class="form-group">
+          <label>Show Date (YYYY-MM-DD)</label>
+          <input type="date" id="fDate" required />
+        </div>
+        <div class="form-group">
+          <label>Show Time</label>
+          <input type="text" id="fTime" placeholder="Show time" />
+        </div>
+        <div class="form-group">
+          <label>Seats</label>
+          <input type="text" id="fSeats" placeholder="Seat numbers or tier" />
+        </div>
+        <div class="form-group">
+          <label>Booking ID</label>
+          <input type="text" id="fBookingId" placeholder="Booking reference ID" />
+        </div>
+        <div class="form-group">
+          <label>Platform</label>
+          <select id="fPlatform">
+            <option value="BookMyShow">BookMyShow</option>
+            <option value="District">District</option>
+            <option value="PVR">PVR Cinemas</option>
+            <option value="Cinépolis">Cinépolis</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Screen Specs (For Back Card)</label>
+          <input type="text" id="fSpecs" placeholder="Projection & audio specs" />
+        </div>
+        <div class="form-group full">
+          <label>QR Code Data (Auto-filled from upload)</label>
+          <input type="text" id="fQrData" placeholder="Scanned QR string or Booking ID" />
+        </div>
+        <div class="form-group full">
+          <label>Optional Free TMDB API Key (For HD Posters & Transparent Logos)</label>
+          <input type="password" id="fTmdbKey" placeholder="Paste TMDB v3 API key (saved locally)" />
+        </div>
+        <div class="btn-row full">
+          <button type="submit" class="action-btn blue">Create Virtual Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom JSON Import / Export Modal -->
+  <div class="modal-overlay" id="jsonModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>JSON Backup & Restore</span>
+        <button class="mini-action-btn" id="closeJsonBtn" style="color:var(--text-primary)">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Custom JSON File Name</label>
+          <input type="text" id="jsonFileName" value="movie-tickets" placeholder="custom-file-name" />
+        </div>
+        <div class="btn-row full" style="margin-top:4px;">
+          <button type="button" class="action-btn blue" id="downloadJsonBtn">Download .JSON</button>
+          <button type="button" class="action-btn ghost" id="copyJsonBtn">Copy JSON Text</button>
+        </div>
+        <div class="form-group full" style="margin-top:10px;">
+          <label>JSON Body (View, Edit, or Paste to Import)</label>
+          <textarea id="jsonTextArea" rows="7" placeholder="Paste JSON array here..."></textarea>
+        </div>
+        <div class="btn-row full" style="margin-top:4px;">
+          <label class="action-btn ghost" style="text-align:center;cursor:pointer;">
+            Upload .JSON File
+            <input type="file" id="importJsonFileInput" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="action-btn blue" id="importJsonTextBtn">Import JSON Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cinevault_tickets_v1';
+    const TMDB_KEY_STORAGE = 'cinevault_tmdb_key';
+
+    // Starts empty by default; populated only via ticket uploads/creation or JSON import
+    let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let focusedTicketId = null;
+
+    function saveTickets() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+    }
+
+    // Calculate human-readable time elapsed since movie date
+    function getRelativeTimeline(dateStr) {
+      if (!dateStr) return 'Date recorded';
+      const showDate = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      const diffMs = now - showDate;
+      const absDays = Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+
+      if (absDays === 0) return 'Today at the movies';
+      const suffix = diffMs >= 0 ? 'ago' : 'from now';
+
+      const years = Math.floor(absDays / 365);
+      const months = Math.floor((absDays % 365) / 30);
+      const days = (absDays % 365) % 30;
+
+      const parts = [];
+      if (years > 0) parts.push(`${years} year${years > 1 ? 's' : ''}`);
+      if (months > 0) parts.push(`${months} month${months > 1 ? 's' : ''}`);
+      if (years === 0 && days > 0) parts.push(`${days} day${days > 1 ? 's' : ''}`);
+
+      return `Watched ${parts.join(', ')} ${suffix}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // Extract dominant colors from an image URL for poster-matched theming
+    async function extractPosterPalette(imgUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 40;
+            canvas.height = 40;
+            ctx.drawImage(img, 0, 0, 40, 40);
+            const data = ctx.getImageData(0, 0, 40, 40).data;
+            let r = 0, g = 0, b = 0, count = 0;
+            for (let i = 0; i < data.length; i += 16) {
+              r += data[i]; g += data[i + 1]; b += data[i + 2]; count++;
+            }
+            r = Math.floor(r / count);
+            g = Math.floor(g / count);
+            b = Math.floor(b / count);
+            resolve({
+              c1: `rgb(${Math.max(20, r * 0.65)}, ${Math.max(20, g * 0.65)}, ${Math.max(30, b * 0.65)})`,
+              c2: `rgb(${Math.max(8, r * 0.2)}, ${Math.max(10, g * 0.2)}, ${Math.max(16, b * 0.22)})`,
+              accent: `rgb(${Math.min(255, r + 65)}, ${Math.min(255, g + 65)}, ${Math.min(255, b + 85)})`,
+              glow: `rgba(${r}, ${g}, ${b}, 0.48)`
+            });
+          } catch {
+            resolve({ c1: '#1e3a8a', c2: '#0f172a', accent: '#3b82f6', glow: 'rgba(59, 130, 246, 0.45)' });
+          }
+        };
+        img.onerror = () => resolve({ c1: '#1e3a8a', c2: '#0f172a', accent: '#3b82f6', glow: 'rgba(59, 130, 246, 0.45)' });
+        img.src = imgUrl;
+      });
+    }
+
+    // Fetch Poster & Separate Transparent Title Logo from TMDB
+    async function fetchTmdbAssets(title, apiKey) {
+      if (!apiKey) return null;
+      try {
+        const searchRes = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(title)}`);
+        const searchData = await searchRes.json();
+        const movie = searchData.results?.[0];
+        if (!movie) return null;
+
+        const imgRes = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}/images?api_key=${encodeURIComponent(apiKey)}`);
+        const imgData = await imgRes.json();
+        const logoObj = imgData.logos?.find(l => l.iso_639_1 === 'en') || imgData.logos?.[0];
+
+        return {
+          poster: movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : '',
+          logo: logoObj ? `https://image.tmdb.org/t/p/w500${logoObj.file_path}` : ''
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function buildTicketFrontHTML(t) {
+      const styleVars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};--glow:${t.colors.glow};`;
+      const logoMarkup = t.logo
+        ? `<img class="v-title-logo" src="${t.logo}" alt="${t.title}" />`
+        : `<div class="v-title-wordmark">${t.title}</div>`;
+
+      return `
+        <article class="v-ticket" style="${styleVars}">
+          <div class="v-poster-zone">
+            ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" />` : ''}
+            <div class="v-poster-fade"></div>
+            <span class="v-platform-tag">${t.platform}</span>
+            <div class="v-logo-wrap">${logoMarkup}</div>
+          </div>
+
+          <div class="v-highlight-box">
+            <div class="v-theatre">${t.theatre}</div>
+            <div class="v-screen-date-row">
+              <span class="v-pill-badge">${t.screen}</span>
+              <span class="v-date-pill">${formatDisplayDate(t.date)}${t.time ? ' • ' + t.time : ''}</span>
+            </div>
+          </div>
+
+          <div class="v-perforation"><div class="v-dash-line"></div></div>
+
+          <div class="v-stub">
+            <div class="v-stub-meta">
+              <div class="v-label">Seats</div>
+              <div class="v-seats">${t.seats || 'GA'}</div>
+              <div class="v-booking-id">ID: ${t.bookingId || 'N/A'}</div>
+            </div>
+            <div class="v-qr-box">
+              <canvas data-qr="${encodeURIComponent(t.qrData || t.bookingId || t.title)}"></canvas>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderQRCodes(root = document) {
+      root.querySelectorAll('canvas[data-qr]').forEach(canvas => {
+        const text = decodeURIComponent(canvas.dataset.qr);
+        QRCode.toCanvas(canvas, text, { width: 110, margin: 0, color: { dark: '#090d16', light: '#ffffff' } });
+      });
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('ticketColumns');
+      container.innerHTML = tickets.map(t => `
+        <div class="ticket-slot" data-id="${t.id}">
+          ${buildTicketFrontHTML(t)}
+        </div>
+      `).join('');
+      renderQRCodes(container);
+
+      container.querySelectorAll('.ticket-slot').forEach(slot => {
+        slot.addEventListener('click', () => openFocusedTicket(slot.dataset.id));
+      });
+    }
+
+    // Two-Tap Interaction: Tap 1 = Focus & Blur Background, Tap 2 = Smooth 3D Flip
+    function openFocusedTicket(id) {
+      const t = tickets.find(item => item.id === id);
+      if (!t) return;
+      focusedTicketId = id;
+
+      const backdrop = document.getElementById('focusBackdrop');
+      const cardInner = document.getElementById('flipCardInner');
+      const front = document.getElementById('focusFront');
+      const back = document.getElementById('focusBack');
+
+      cardInner.classList.remove('flipped');
+      front.innerHTML = buildTicketFrontHTML(t);
+      renderQRCodes(front);
+
+      const styleVars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};`;
+      back.setAttribute('style', styleVars);
+      back.innerHTML = `
+        ${t.poster ? `<img class="back-watermark" src="${t.poster}" alt="" />` : ''}
+        <div class="back-content">
+          <div>
+            <div class="timeline-chip">⏱ ${getRelativeTimeline(t.date)}</div>
+            <h3 style="font-size:1.25rem;font-weight:800;margin-top:10px;">${t.title}</h3>
+          </div>
+
+          <div class="back-grid">
+            <div class="back-stat full">
+              <div class="v-label">Theatre & Venue</div>
+              <div class="back-stat-val">${t.theatre}</div>
+            </div>
+            <div class="back-stat">
+              <div class="v-label">Screen</div>
+              <div class="back-stat-val">${t.screen}</div>
+            </div>
+            <div class="back-stat">
+              <div class="v-label">Show Date & Time</div>
+              <div class="back-stat-val">${formatDisplayDate(t.date)}<br>${t.time || ''}</div>
+            </div>
+            <div class="back-stat full">
+              <div class="v-label">Auditorium & Projection Specs</div>
+              <div class="back-stat-val">${t.specs || 'Standard Digital Projection & Surround Sound'}</div>
+            </div>
+            <div class="back-stat">
+              <div class="v-label">Seats</div>
+              <div class="back-stat-val">${t.seats || 'N/A'}</div>
+            </div>
+            <div class="back-stat">
+              <div class="v-label">Booking ID (${t.platform})</div>
+              <div class="back-stat-val" style="font-family:monospace;">${t.bookingId || 'N/A'}</div>
+            </div>
+          </div>
+
+          <div class="back-actions">
+            <span style="font-size:0.7rem;opacity:0.75;">Tap card to flip back</span>
+            <button class="mini-action-btn danger" id="deleteTicketBtn">Delete Ticket</button>
+          </div>
+        </div>
+      `;
+
+      back.querySelector('#deleteTicketBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        tickets = tickets.filter(item => item.id !== id);
+        saveTickets();
+        renderGrid();
+        closeFocusedTicket();
+      });
+
+      backdrop.classList.add('active');
+    }
+
+    function closeFocusedTicket() {
+      document.getElementById('focusBackdrop').classList.remove('active');
+      focusedTicketId = null;
+    }
+
+    // Tap highlighted ticket again to flip smoothly
+    document.getElementById('flipCardInner').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('flipCardInner').classList.toggle('flipped');
+    });
+
+    // Tap outside blurred backdrop to dismiss
+    document.getElementById('focusBackdrop').addEventListener('click', closeFocusedTicket);
+
+    // Screenshot OCR + QR Decoder
+    document.getElementById('ticketFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('scanStatus');
+      status.textContent = 'Scanning QR code & extracting ticket details...';
+
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        // 1. Decode QR via jsQR
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const qr = jsQR(imageData.data, imageData.width, imageData.height);
+        if (qr?.data) {
+          document.getElementById('fQrData').value = qr.data;
+        }
+
+        // 2. OCR text via Tesseract.js
+        try {
+          const { data: { text } } = await Tesseract.recognize(file, 'eng');
+          const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+          // Platform detection
+          if (/district/i.test(text)) document.getElementById('fPlatform').value = 'District';
+          else if (/pvr/i.test(text)) document.getElementById('fPlatform').value = 'PVR';
+          else if (/cinepolis/i.test(text)) document.getElementById('fPlatform').value = 'Cinépolis';
+          else document.getElementById('fPlatform').value = 'BookMyShow';
+
+          // Screen detection
+          const screenMatch = text.match(/(SCREEN\s*\d+[^\n]*|AUDI\s*\d+[^\n]*)/i);
+          if (screenMatch) document.getElementById('fScreen').value = screenMatch[1].trim();
+
+          // Booking ID detection
+          const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9]{5,12})/i);
+          if (idMatch) document.getElementById('fBookingId').value = idMatch[1].trim();
+
+          // Time detection
+          const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
+          if (timeMatch) document.getElementById('fTime').value = timeMatch[1].toUpperCase();
+
+          // Theatre detection
+          const theatreLine = lines.find(l => /(cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
+          if (theatreLine) document.getElementById('fTheatre').value = theatreLine;
+
+          // Seats detection
+          const seatLine = lines.find(l => /(loungers|gold|balcony|executive|recliner|silver|classic|\b[A-Z]\d{1,2}\s*,)/i.test(l));
+          if (seatLine) document.getElementById('fSeats').value = seatLine;
+
+          status.textContent = qr?.data
+            ? 'QR decoded! Verify movie title & date below.'
+            : 'Text extracted! Verify fields & save.';
+        } catch {
+          status.textContent = 'Ready — fill or confirm details below.';
+        }
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    // Save New Virtual Ticket
+    document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('scanStatus');
+      status.textContent = 'Fetching movie poster, title logo & theme palette...';
+
+      const title = document.getElementById('fTitle').value.trim();
+      const tmdbKey = document.getElementById('fTmdbKey').value.trim() || localStorage.getItem(TMDB_KEY_STORAGE) || '';
+      if (tmdbKey) localStorage.setItem(TMDB_KEY_STORAGE, tmdbKey);
+
+      const assets = await fetchTmdbAssets(title, tmdbKey);
+      const poster = assets?.poster || '';
+      const logo = assets?.logo || '';
+      const colors = poster
+        ? await extractPosterPalette(poster)
+        : { c1: '#1d4ed8', c2: '#0f172a', accent: '#60a5fa', glow: 'rgba(59, 130, 246, 0.45)' };
+
+      const newTicket = {
+        id: 't_' + Date.now(),
+        title,
+        theatre: document.getElementById('fTheatre').value.trim(),
+        screen: document.getElementById('fScreen').value.trim(),
+        date: document.getElementById('fDate').value,
+        time: document.getElementById('fTime').value.trim(),
+        seats: document.getElementById('fSeats').value.trim(),
+        bookingId: document.getElementById('fBookingId').value.trim(),
+        platform: document.getElementById('fPlatform').value,
+        specs: document.getElementById('fSpecs').value.trim(),
+        qrData: document.getElementById('fQrData').value.trim() || document.getElementById('fBookingId').value.trim(),
+        poster,
+        logo,
+        colors
+      };
+
+      tickets.unshift(newTicket);
+      saveTickets();
+      renderGrid();
+      e.target.reset();
+      status.textContent = '';
+      document.getElementById('addModal').classList.remove('open');
+    });
+
+    // Dock Buttons & Modals
+    document.getElementById('openAddBtn').addEventListener('click', () => {
+      document.getElementById('fTmdbKey').value = localStorage.getItem(TMDB_KEY_STORAGE) || '';
+      document.getElementById('addModal').classList.add('open');
+    });
+    document.getElementById('closeAddBtn').addEventListener('click', () => {
+      document.getElementById('addModal').classList.remove('open');
+    });
+
+    document.getElementById('openJsonBtn').addEventListener('click', () => {
+      document.getElementById('jsonTextArea').value = JSON.stringify(tickets, null, 2);
+      document.getElementById('jsonModal').classList.add('open');
+    });
+    document.getElementById('closeJsonBtn').addEventListener('click', () => {
+      document.getElementById('jsonModal').classList.remove('open');
+    });
+
+    // Custom-named JSON Export & Copy
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      const rawName = (document.getElementById('jsonFileName').value.trim() || 'movie-tickets').replace(/\.json$/i, '');
+      const blob = new Blob([JSON.stringify(tickets, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${rawName}.json`;
+      a.click();
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(JSON.stringify(tickets, null, 2));
+      document.getElementById('copyJsonBtn').textContent = 'Copied!';
+      setTimeout(() => (document.getElementById('copyJsonBtn').textContent = 'Copy JSON Text'), 1500);
+    });
+
+    // JSON Import (Text & File)
+    document.getElementById('importJsonTextBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonTextArea').value);
+        if (!Array.isArray(parsed)) throw new Error();
+        tickets = parsed;
+        saveTickets();
+        renderGrid();
+        document.getElementById('jsonModal').classList.remove('open');
+      } catch {
+        alert('Invalid JSON format. Must be an array of ticket objects.');
+      }
+    });
+
+    document.getElementById('importJsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          tickets = parsed;
+          saveTickets();
+          renderGrid();
+          document.getElementById('jsonModal').classList.remove('open');
+        } catch {
+          alert('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Light / Dark Mode Switch matching Dribbble Reference
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    });
+
+    // Initial Render
+    renderGrid();
+  </script>
+</body>
+</html>
