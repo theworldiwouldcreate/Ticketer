@@ -73,7 +73,7 @@
       margin: 0 auto;
     }
 
-    /* Brand Header with Custom TICKETER Logo Badge */
+    /* Brand Header with TICKETER Logo */
     .brand-header {
       display: flex;
       align-items: center;
@@ -160,24 +160,18 @@
 
     .v-poster-zone {
       position: relative;
-      height: 215px;
+      height: 220px;
       width: 100%;
-      overflow: visible;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 10px 12px 6px;
+      padding: 12px;
+      background: linear-gradient(150deg, var(--c1, #1e293b), var(--c2, #090d16));
     }
 
     @media (max-width: 480px) {
-      .v-poster-zone { height: 185px; padding: 8px 10px 4px; }
-    }
-
-    .v-poster-clip {
-      position: absolute;
-      inset: 0;
-      border-radius: 24px 24px 0 0;
-      overflow: hidden;
+      .v-poster-zone { height: 192px; padding: 10px; }
     }
 
     .v-poster-img {
@@ -194,9 +188,9 @@
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.06) 0%,
-        rgba(0, 0, 0, 0.22) 55%,
-        var(--c1, #0f172a) 98%
+        rgba(0, 0, 0, 0.05) 0%,
+        rgba(0, 0, 0, 0.22) 52%,
+        var(--c1, #0f172a) 99%
       );
     }
 
@@ -216,50 +210,47 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    /* Separated 3D Levitating Movie Title Logo Stage */
-    .v-logo-stage {
+    /* Transparent Floating 3D Logo Layer — No Box or Bar Behind It */
+    .v-logo-float {
       position: relative;
       z-index: 4;
-      margin: -26px 10px 8px;
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: linear-gradient(145deg, rgba(15, 20, 32, 0.72), rgba(15, 20, 32, 0.42));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      box-shadow:
-        0 12px 24px rgba(0, 0, 0, 0.55),
-        0 0 18px var(--glow, rgba(59, 130, 246, 0.35)),
-        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      width: 100%;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 48px;
-      transform: translateZ(24px);
+      transform: translateZ(28px) translateY(-2px);
     }
 
     .v-title-logo {
-      max-height: 44px;
-      max-width: 92%;
+      max-height: 48px;
+      max-width: 90%;
       object-fit: contain;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9));
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter:
+        drop-shadow(0 6px 12px rgba(0, 0, 0, 0.95))
+        drop-shadow(0 0 14px rgba(255, 255, 255, 0.16));
     }
 
     .v-title-wordmark {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.08rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.12;
       text-align: center;
       letter-spacing: 0.02em;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.9);
+      text-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.95),
+        0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
-    /* Highlighted Theatre (Full Wrap, Never Cut Off), Screen & Date Box */
+    /* Highlighted Theatre, Screen & Date Box */
     .v-highlight-box {
       position: relative;
       z-index: 2;
-      margin: 0 10px;
+      margin: 6px 10px 0;
       padding: 9px 10px;
       border-radius: 15px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
@@ -384,7 +375,7 @@
       display: block;
     }
 
-    /* Tall Rectangular Levitating Focus Backdrop & 3D Flip */
+    /* Levitating Focus Backdrop & 3D Flip */
     @keyframes levitateFloat {
       0%, 100% { transform: translateY(0px) rotateX(0deg); }
       50% { transform: translateY(-9px) rotateX(1.5deg); }
@@ -410,7 +401,6 @@
       opacity: 1;
     }
 
-    /* Tall Ticket Proportions (Never Square) */
     .flip-stage {
       width: 100%;
       max-width: 300px;
@@ -442,10 +432,8 @@
         0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
     }
 
-    /* Taller Poster Zone in Focus Mode so the Ticket Keeps Vertical Proportions */
-    .flip-face .v-poster-zone { height: 270px; }
-    .flip-face .v-logo-stage { margin: -30px 12px 10px; min-height: 54px; }
-    .flip-face .v-title-logo { max-height: 52px; }
+    .flip-face .v-poster-zone { height: 280px; }
+    .flip-face .v-title-logo { max-height: 56px; }
     .flip-face .v-perforation::before,
     .flip-face .v-perforation::after { background: #0d111c; }
 
@@ -920,7 +908,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v3';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v4';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -1073,20 +1061,17 @@
     function renderTicketFront(t) {
       const vars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};--glow:${t.colors.glow};--borderGlow:${t.colors.borderGlow || 'rgba(255,255,255,0.22)'};`;
       const logoHtml = t.logo
-        ? `<img class="v-title-logo" src="${t.logo}" alt="${t.title}" crossorigin="anonymous" />`
+        ? `<img class="v-title-logo" src="${t.logo}" alt="${t.title}" crossorigin="anonymous" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="v-title-wordmark" style="display:none;">${t.title}</div>`
         : `<div class="v-title-wordmark">${t.title}</div>`;
 
       return `
         <article class="v-ticket" style="${vars}">
           <div class="v-poster-zone">
-            <div class="v-poster-clip">
-              ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" />` : ''}
-              <div class="v-poster-fade"></div>
-            </div>
+            ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" onerror="this.style.display='none';" />` : ''}
+            <div class="v-poster-fade"></div>
             <span class="v-platform-tag">${t.platform}</span>
+            <div class="v-logo-float">${logoHtml}</div>
           </div>
-
-          <div class="v-logo-stage">${logoHtml}</div>
 
           <div class="v-highlight-box">
             <div class="v-theatre">${t.theatre}</div>
@@ -1199,7 +1184,6 @@
       document.getElementById('focusBackdrop').classList.remove('active');
     });
 
-    // Multi-Layout Ticket OCR Parser (handles standard BMS, M-Ticket, District & Single-Screen tickets)
     document.getElementById('ticketFileInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1229,7 +1213,6 @@
           const langMatch = text.match(/\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i);
           if (langMatch) document.getElementById('fLang').value = langMatch[1];
 
-          // Screen detection (handles "SCREEN 6 EPIQ" or single-screen layouts where venue sits under SCREEN)
           const screenIdx = lines.findIndex(l => /^SCREEN\b/i.test(l));
           if (screenIdx !== -1) {
             const sameLineVal = lines[screenIdx].replace(/^SCREEN[:\s]*/i, '').trim();
@@ -1249,7 +1232,6 @@
           const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3})/);
           if (dateMatch) document.getElementById('fDateText').value = dateMatch[1];
 
-          // Theatre detection (includes "Theatre" in addition to Cinemas/Multiplex/INOX/PVR)
           const theatreLine = lines.find(l => /(theatre|theater|cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
           if (theatreLine) {
             document.getElementById('fTheatre').value = theatreLine
@@ -1263,7 +1245,6 @@
             document.getElementById('fSeats').value = seatLine.replace(/^[^A-Za-z0-9]+/, '').trim();
           }
 
-          // Title detection: look above language/certificate line, skipping garbage OCR characters
           const langIdx = lines.findIndex(l => /\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i.test(l));
           if (langIdx > 0) {
             for (let i = langIdx - 1; i >= Math.max(0, langIdx - 3); i--) {
@@ -1329,7 +1310,6 @@
       document.getElementById('addModal').classList.remove('open');
     });
 
-    // Dock Controls
     document.getElementById('openAddBtn').addEventListener('click', () => {
       document.getElementById('ticketForm').reset();
       document.getElementById('scanStatus').textContent = '';
