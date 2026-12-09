@@ -10,6 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
   <style>
     :root {
       --bg: #eef2ff;
@@ -73,7 +74,6 @@
       margin: 0 auto;
     }
 
-    /* Brand Header with TICKETER Logo */
     .brand-header {
       display: flex;
       align-items: center;
@@ -119,7 +119,6 @@
       border: 1px solid var(--border-subtle);
     }
 
-    /* Two Vertical Columns */
     .ticket-columns {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -210,7 +209,6 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    /* Transparent Floating 3D Logo Layer — No Box or Bar Behind It */
     .v-logo-float {
       position: relative;
       z-index: 4;
@@ -246,7 +244,6 @@
         0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
-    /* Highlighted Theatre, Screen & Date Box */
     .v-highlight-box {
       position: relative;
       z-index: 2;
@@ -295,7 +292,6 @@
       white-space: nowrap;
     }
 
-    /* Perforation */
     .v-perforation {
       position: relative;
       height: 20px;
@@ -324,7 +320,6 @@
       border-top: 2px dashed rgba(255, 255, 255, 0.26);
     }
 
-    /* Stub & QR */
     .v-stub {
       padding: 2px 12px 12px;
       display: flex;
@@ -381,14 +376,14 @@
     /* Levitating Focus Backdrop & 3D Flip */
     @keyframes levitateFloat {
       0%, 100% { transform: translateY(0px) rotateX(0deg); }
-      50% { transform: translateY(-9px) rotateX(1.5deg); }
+      50% { transform: translateY(-10px) rotateX(1.5deg); }
     }
 
     .focus-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(6, 9, 17, 0.74);
+      background: rgba(6, 9, 17, 0.76);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       display: none;
@@ -406,7 +401,7 @@
 
     .flip-stage {
       width: 100%;
-      max-width: 300px;
+      max-width: 304px;
       perspective: 1800px;
       animation: levitateFloat 4.2s ease-in-out infinite;
     }
@@ -435,7 +430,7 @@
         0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
     }
 
-    .flip-face .v-poster-zone { height: 280px; }
+    .flip-face .v-poster-zone { height: 276px; }
     .flip-face .v-title-logo { max-height: 56px; }
     .flip-face .v-perforation::before,
     .flip-face .v-perforation::after { background: #0d111c; }
@@ -510,17 +505,18 @@
       word-break: break-word;
     }
 
+    /* Three Back Actions: Edit, Share, Delete */
     .back-actions {
       margin-top: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .mini-btn {
-      padding: 7px 12px;
+      padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(255, 255, 255, 0.16);
@@ -528,6 +524,12 @@
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
+    }
+
+    .mini-btn.share {
+      background: rgba(59, 130, 246, 0.45);
+      border-color: rgba(147, 197, 253, 0.65);
     }
 
     .mini-btn.danger {
@@ -785,15 +787,15 @@
     </div>
   </div>
 
-  <!-- Add / Scan Ticket Modal -->
+  <!-- Add / Edit Ticket Modal -->
   <div class="modal-overlay" id="addModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>New Virtual Ticket</h2>
+        <h2 id="formModalTitle">New Virtual Ticket</h2>
         <button class="mini-btn" id="closeAddBtn">✕</button>
       </div>
 
-      <label class="upload-card" for="ticketFileInput">
+      <label class="upload-card" id="uploadZoneLabel" for="ticketFileInput">
         <div class="upload-icon-badge">↑</div>
         <div>
           <div style="font-weight:800;font-size:0.86rem;">Choose Ticket Image</div>
@@ -805,6 +807,8 @@
       <div class="status-text" id="scanStatus"></div>
 
       <form id="ticketForm" class="form-grid">
+        <input type="hidden" id="fEditId" />
+
         <div class="field full">
           <label>Movie Title</label>
           <input type="text" id="fTitle" placeholder="Movie title" required />
@@ -821,18 +825,18 @@
         </div>
 
         <div class="field">
-          <label>Year (Enter manually)</label>
+          <label>Year (Auto-filled if known, else enter)</label>
           <input type="number" id="fYear" min="1950" max="2035" placeholder="YYYY" required />
         </div>
 
         <div class="field">
           <label>Day & Date</label>
-          <input type="text" id="fDateText" placeholder="e.g. Fri, 20 May" required />
+          <input type="text" id="fDateText" placeholder="e.g. Thu, 09 Jul" required />
         </div>
 
         <div class="field">
           <label>Show Time</label>
-          <input type="text" id="fTime" placeholder="e.g. 02:10 PM" />
+          <input type="text" id="fTime" placeholder="e.g. 07:00 PM" />
         </div>
 
         <div class="field">
@@ -861,8 +865,8 @@
         </div>
 
         <div class="field full">
-          <label>Screen & Sound Specs</label>
-          <input type="text" id="fSpecs" placeholder="e.g. 4K Laser • Dolby Atmos • EPIQ" />
+          <label>Theatre & Screen Specs</label>
+          <input type="text" id="fSpecs" placeholder="Auto-detected or custom projection & sound specs" />
         </div>
 
         <div class="field full">
@@ -911,7 +915,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v5';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v6';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -920,6 +924,45 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
       document.getElementById('ticketCountPill').textContent =
         `${tickets.length} ${tickets.length === 1 ? 'Ticket' : 'Tickets'}`;
+    }
+
+    // Known film normalization & release year hints
+    function normalizeKnownMovie(rawTitle, fullText = '') {
+      const combined = `${rawTitle} ${fullText}`;
+      if (/\bthe\s+odyssey\b|\bodyssey\b/i.test(combined)) {
+        return { title: 'The Odyssey', year: '2026', lang: 'English' };
+      }
+      return { title: rawTitle, year: '', lang: '' };
+    }
+
+    // Theatre & Screen Specs Intelligence (e.g. Prasads Screen 6 -> PCX)
+    function inferVenueAndScreenSpecs(theatre, screen, rawText = '') {
+      const tLower = (theatre || '').toLowerCase();
+      const sLower = (screen || '').toLowerCase();
+      const allLower = `${tLower} ${sLower} ${rawText.toLowerCase()}`;
+
+      let resolvedScreen = (screen || '').trim();
+      const specs = [];
+
+      if (/prasad/i.test(tLower) && (/screen\s*6|6\b|\bpcx\b/i.test(sLower) || /screen\s*6/i.test(rawText))) {
+        if (!/pcx/i.test(resolvedScreen)) {
+          resolvedScreen = resolvedScreen ? `${resolvedScreen} • PCX` : 'SCREEN 6 • PCX';
+        }
+        specs.push('Prasads PCX Giant Screen', 'Dual 4K Laser Projection', 'Dolby Atmos');
+      } else if (/pcx/i.test(allLower)) {
+        specs.push('PCX Giant Screen', '4K Laser Projection', 'Dolby Atmos');
+      }
+
+      if (/epiq/i.test(allLower)) specs.push('EPIQ PLF', '4K Projection', 'Dolby Atmos');
+      if (/4k\s*laser|laser/i.test(allLower) && !specs.some(s => /laser/i.test(s))) specs.push('4K Laser');
+      if (/dolby\s*atmos|atmos/i.test(allLower) && !specs.some(s => /atmos/i.test(s))) specs.push('Dolby Atmos');
+      if (/dts[\s-]*x/i.test(allLower)) specs.push('DTS:X');
+      if (/imax/i.test(allLower)) specs.push('IMAX');
+
+      return {
+        screen: resolvedScreen || 'Standard Screen',
+        specs: specs.length ? [...new Set(specs)].join(' • ') : ''
+      };
     }
 
     function parseFullDate(dateText, year) {
@@ -1018,7 +1061,6 @@
       });
     }
 
-    // Cleans subtitle/special suffixes so TMDB finds the actual theatrical film instead of behind-the-scenes specials
     function cleanMovieQuery(rawTitle) {
       return rawTitle
         .replace(/^(the\s+)?(making\s+of\s+|behind\s+the\s+scenes\s+of\s+|marvel\s+studios\s*:\s*assembled\s*[-–—]?\s*)/i, '')
@@ -1046,7 +1088,6 @@
           const mTitle = (m.title || '').toLowerCase();
           const qLower = queryTitle.toLowerCase();
 
-          // Penalize "Making of" / "Assembled" specials unless user actually searched for them
           if (/making of|assembled|special|featurette/i.test(mTitle) && !/making of|assembled/i.test(qLower)) {
             score -= 200;
           }
@@ -1133,6 +1174,64 @@
       });
     }
 
+    // Export levitating ticket card as PNG and share via Web Share API (or download on desktop)
+    async function shareTicketCard(ticket, frontEl, shareBtn) {
+      const originalLabel = shareBtn.textContent;
+      shareBtn.textContent = 'Sharing...';
+      try {
+        const cardNode = frontEl.querySelector('.v-ticket');
+        const dataUrl = await htmlToImage.toPng(cardNode, {
+          pixelRatio: 2,
+          cacheBust: true
+        });
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const safeName = `${(ticket.title || 'ticket').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ticket.png`;
+        const file = new File([blob], safeName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `${ticket.title} — ${ticket.theatre}`,
+            text: `${ticket.title} at ${ticket.theatre} (${ticket.screen}) on ${ticket.dateText} ${ticket.year}`,
+            files: [file]
+          });
+        } else {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = safeName;
+          a.click();
+        }
+      } catch {
+        alert('Could not generate share image. Try again.');
+      } finally {
+        shareBtn.textContent = originalLabel;
+      }
+    }
+
+    function openEditModal(ticket) {
+      document.getElementById('focusBackdrop').classList.remove('active');
+      document.getElementById('formModalTitle').textContent = 'Edit Virtual Ticket';
+      document.getElementById('createTicketBtn').textContent = 'Save Changes';
+      document.getElementById('uploadZoneLabel').style.display = 'none';
+      document.getElementById('scanStatus').textContent = '';
+
+      document.getElementById('fEditId').value = ticket.id;
+      document.getElementById('fTitle').value = ticket.title || '';
+      document.getElementById('fTheatre').value = ticket.theatre || '';
+      document.getElementById('fScreen').value = ticket.screen || '';
+      document.getElementById('fYear').value = ticket.year || '';
+      document.getElementById('fDateText').value = ticket.dateText || '';
+      document.getElementById('fTime').value = ticket.time || '';
+      document.getElementById('fSeats').value = ticket.seats || '';
+      document.getElementById('fBookingId').value = ticket.bookingId || '';
+      document.getElementById('fPlatform').value = ticket.platform || 'BookMyShow';
+      document.getElementById('fLang').value = ticket.lang || '';
+      document.getElementById('fSpecs').value = ticket.specs || '';
+      document.getElementById('fQrData').value = ticket.qrData || '';
+
+      document.getElementById('addModal').classList.add('open');
+    }
+
     function openTicketFocus(id) {
       const t = tickets.find(item => item.id === id);
       if (!t) return;
@@ -1169,7 +1268,7 @@
               <div class="back-stat-val">${t.dateText} ${t.year}<br>${t.time || ''}</div>
             </div>
             <div class="back-stat full">
-              <div class="v-label">Screen & Projection Specs</div>
+              <div class="v-label">Theatre & Screen Specs</div>
               <div class="back-stat-val">${t.specs || 'Standard Digital & Surround'}</div>
             </div>
             <div class="back-stat">
@@ -1183,11 +1282,23 @@
           </div>
 
           <div class="back-actions">
-            <span style="font-size:0.68rem;opacity:0.78;">Tap card to flip</span>
-            <button class="mini-btn danger" id="delTicketBtn">Delete Ticket</button>
+            <button class="mini-btn" id="editTicketBtn">Edit</button>
+            <button class="mini-btn share" id="shareTicketBtn">Share</button>
+            <button class="mini-btn danger" id="delTicketBtn">Delete</button>
           </div>
         </div>
       `;
+
+      back.querySelector('#editTicketBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openEditModal(t);
+      });
+
+      const shareBtn = back.querySelector('#shareTicketBtn');
+      shareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shareTicketCard(t, front, shareBtn);
+      });
 
       back.querySelector('#delTicketBtn').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1208,14 +1319,13 @@
       document.getElementById('focusBackdrop').classList.remove('active');
     });
 
-    // High-contrast upscaled canvas helper for sharper OCR on mobile screenshots
     function buildHighContrastCanvas(img) {
-      const scale = img.width < 900 ? 1.5 : 1;
+      const scale = img.width < 900 ? 1.6 : 1.15;
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * scale);
       c.height = Math.round(img.height * scale);
       const ctx = c.getContext('2d');
-      ctx.filter = 'contrast(1.35) brightness(1.05)';
+      ctx.filter = 'contrast(1.4) brightness(1.06)';
       ctx.drawImage(img, 0, 0, c.width, c.height);
       ctx.filter = 'none';
       return c;
@@ -1225,7 +1335,7 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const status = document.getElementById('scanStatus');
-      status.textContent = 'Scanning QR & enhancing text readability...';
+      status.textContent = 'Scanning QR & parsing ticket details...';
 
       const img = new Image();
       img.onload = async () => {
@@ -1252,60 +1362,87 @@
           const langMatch = text.match(/\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i);
           if (langMatch) document.getElementById('fLang').value = langMatch[1];
 
-          const screenIdx = lines.findIndex(l => /^SCREEN\b/i.test(l));
-          if (screenIdx !== -1) {
-            const sameLineVal = lines[screenIdx].replace(/^SCREEN[:\s]*/i, '').trim();
-            if (sameLineVal && /^\d+/.test(sameLineVal)) {
-              document.getElementById('fScreen').value = 'SCREEN ' + sameLineVal;
-            } else if (lines[screenIdx + 1] && /theatre|cinemas|inox|pvr/i.test(lines[screenIdx + 1])) {
-              document.getElementById('fScreen').value = 'Single Screen';
+          // Screen detection (handles "SCREEN 6", "SCREEN 6 EPIQ", "AUDI ...", or single-screen venues)
+          let detectedScreen = '';
+          const screenMatch = text.match(/(SCREEN\s*\d+[^\n]*|AUDI(?:TORIUM)?\s*\d+[^\n]*)/i);
+          if (screenMatch) {
+            detectedScreen = screenMatch[1].replace(/\s+/g, ' ').trim();
+          } else {
+            const screenIdx = lines.findIndex(l => /^SCREEN\b/i.test(l));
+            if (screenIdx !== -1 && lines[screenIdx + 1] && /theatre|cinemas|inox|pvr|prasad/i.test(lines[screenIdx + 1])) {
+              detectedScreen = 'Single Screen';
             }
           }
 
-          // Booking ID (supports standard alphanumeric IDs and long booking numbers)
+          // Booking ID
           const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9\/_-]{4,24})/i);
           if (idMatch) document.getElementById('fBookingId').value = idMatch[1].trim();
 
-          // Date & Time extraction (handles "Fri, 20 May | 02:10 PM" or "Sun, 27 Mar | 08:15 AM")
-          const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3})/);
-          if (dateMatch) document.getElementById('fDateText').value = dateMatch[1];
+          // Date & Time
+          const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3}(?:\s*\d{4})?)/);
+          let detectedYear = '';
+          if (dateMatch) {
+            const yrInDate = dateMatch[1].match(/\b(20\d{2}|19\d{2})\b/);
+            if (yrInDate) detectedYear = yrInDate[1];
+            document.getElementById('fDateText').value = dateMatch[1].replace(/\s*\b(20\d{2}|19\d{2})\b/, '').trim();
+          }
 
           const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
           if (timeMatch) document.getElementById('fTime').value = timeMatch[1].toUpperCase();
 
           // Theatre detection
-          const theatreLine = lines.find(l => /(theatre|theater|cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
+          let detectedTheatre = '';
+          const theatreLine = lines.find(l => /(prasad|theatre|theater|cinemas|inox|pvr|multiplex|cinepolis|amb)/i.test(l));
           if (theatreLine) {
-            document.getElementById('fTheatre').value = theatreLine
+            detectedTheatre = theatreLine
               .replace(/^[^A-Za-z]+/, '')
               .replace(/\s+\d$/, '')
               .trim();
+            document.getElementById('fTheatre').value = detectedTheatre;
           }
 
-          // Seats detection
-          const seatLine = lines.find(l => /(loungers|gold|balcony|executive|recliner|silver|classic)/i.test(l));
+          // Seat detection (handles "LOUNGERS - A4", "GOLD - G1, G2", "BALCONY-A8 - 9", "QR - E10...")
+          const seatLine = lines.find(l =>
+            /(loungers|gold|balcony|executive|recliner|silver|classic|platinum|prime)/i.test(l) ||
+            /^QR\s*[-–—]/i.test(l)
+          );
           if (seatLine) {
-            document.getElementById('fSeats').value = seatLine.replace(/^[^A-Za-z0-9]+/, '').trim();
+            document.getElementById('fSeats').value = seatLine
+              .replace(/^[^A-Za-z0-9]+/, '')
+              .replace(/\s+/g, ' ')
+              .trim();
           }
 
-          // Title detection: look above language/certificate line and clean "The ... of ..." prefixes if needed
+          // Title detection
+          let detectedTitle = '';
           const langIdx = lines.findIndex(l => /\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i.test(l));
           if (langIdx > 0) {
             for (let i = langIdx - 1; i >= Math.max(0, langIdx - 3); i--) {
-              let cleaned = lines[i]
+              const cleaned = lines[i]
                 .replace(/\s*\([^)]*\)\s*$/, '')
                 .replace(/^[^A-Za-z0-9]+/, '')
                 .trim();
               const hasRealWord = /[A-Za-z]{3,}/.test(cleaned) && !/\d/.test(cleaned.slice(0, 2));
               if (hasRealWord && !/your ticket|m-ticket|watch trailer|box office|scan qr/i.test(cleaned)) {
-                document.getElementById('fTitle').value = cleaned;
+                detectedTitle = cleaned;
                 break;
               }
             }
           }
 
-          document.getElementById('fYear').value = '';
-          status.textContent = 'Extracted! Verify fields & enter Year.';
+          // Apply known movie rules (such as "The Odyssey" -> 2026) and venue/screen specs (such as Prasads Screen 6 -> PCX)
+          const knownMovie = normalizeKnownMovie(detectedTitle, text);
+          if (knownMovie.title) document.getElementById('fTitle').value = knownMovie.title;
+          if (knownMovie.lang) document.getElementById('fLang').value = knownMovie.lang;
+
+          const venueInfo = inferVenueAndScreenSpecs(detectedTheatre, detectedScreen, text);
+          document.getElementById('fScreen').value = venueInfo.screen;
+          if (venueInfo.specs) document.getElementById('fSpecs').value = venueInfo.specs;
+
+          document.getElementById('fYear').value = detectedYear || knownMovie.year || '';
+          status.textContent = document.getElementById('fYear').value
+            ? 'Extracted & matched! Confirm details and create ticket.'
+            : 'Extracted! Enter the Year & confirm title.';
         } catch {
           status.textContent = 'QR scanned — fill details & enter Year.';
         }
@@ -1318,37 +1455,62 @@
       const btn = document.getElementById('createTicketBtn');
       const status = document.getElementById('scanStatus');
       btn.disabled = true;
-      status.textContent = 'Creating poster-themed ticket...';
+      status.textContent = 'Saving virtual ticket...';
 
-      const title = document.getElementById('fTitle').value.trim();
-      const lang = document.getElementById('fLang').value.trim();
-      const year = document.getElementById('fYear').value.trim();
+      const editId = document.getElementById('fEditId').value.trim();
+      const existing = editId ? tickets.find(item => item.id === editId) : null;
 
-      const media = await fetchMovieMedia(title, lang, year);
-      const colors = await extractPosterTheme(media.poster);
+      const rawTitle = document.getElementById('fTitle').value.trim();
+      const known = normalizeKnownMovie(rawTitle);
+      const title = known.title || rawTitle;
+      const lang = document.getElementById('fLang').value.trim() || known.lang;
+      const year = document.getElementById('fYear').value.trim() || known.year;
+      const theatre = document.getElementById('fTheatre').value.trim();
+      const screenInput = document.getElementById('fScreen').value.trim();
+      const venueInfo = inferVenueAndScreenSpecs(theatre, screenInput);
+      const specs = document.getElementById('fSpecs').value.trim() || venueInfo.specs;
 
-      const ticket = {
-        id: 'tk_' + Date.now(),
+      let poster = existing?.poster || '';
+      let logo = existing?.logo || '';
+      let colors = existing?.colors || null;
+
+      if (!existing || existing.title !== title || existing.year !== year) {
+        const media = await fetchMovieMedia(title, lang, year);
+        poster = media.poster || poster;
+        logo = media.logo || logo;
+        colors = await extractPosterTheme(poster);
+      } else if (!colors) {
+        colors = await extractPosterTheme(poster);
+      }
+
+      const updatedTicket = {
+        id: existing ? existing.id : 'tk_' + Date.now(),
         title,
-        theatre: document.getElementById('fTheatre').value.trim(),
-        screen: document.getElementById('fScreen').value.trim(),
+        theatre,
+        screen: venueInfo.screen,
         dateText: document.getElementById('fDateText').value.trim(),
         year,
         time: document.getElementById('fTime').value.trim(),
         seats: document.getElementById('fSeats').value.trim(),
         bookingId: document.getElementById('fBookingId').value.trim(),
         platform: document.getElementById('fPlatform').value,
-        specs: document.getElementById('fSpecs').value.trim(),
+        lang,
+        specs,
         qrData: document.getElementById('fQrData').value.trim() || document.getElementById('fBookingId').value.trim() || title,
-        poster: media.poster,
-        logo: media.logo,
+        poster,
+        logo,
         colors
       };
 
-      tickets.unshift(ticket);
-      renderGrid();
+      if (existing) {
+        tickets = tickets.map(item => item.id === existing.id ? updatedTicket : item);
+      } else {
+        tickets.unshift(updatedTicket);
+      }
 
+      renderGrid();
       e.target.reset();
+      document.getElementById('fEditId').value = '';
       status.textContent = '';
       btn.disabled = false;
       document.getElementById('addModal').classList.remove('open');
@@ -1357,6 +1519,10 @@
     // Dock Controls
     document.getElementById('openAddBtn').addEventListener('click', () => {
       document.getElementById('ticketForm').reset();
+      document.getElementById('fEditId').value = '';
+      document.getElementById('formModalTitle').textContent = 'New Virtual Ticket';
+      document.getElementById('createTicketBtn').textContent = 'Create Ticket';
+      document.getElementById('uploadZoneLabel').style.display = 'flex';
       document.getElementById('scanStatus').textContent = '';
       document.getElementById('addModal').classList.add('open');
     });
