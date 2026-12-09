@@ -59,7 +59,7 @@
       height: 100vh;
       overflow-y: auto;
       scroll-behavior: smooth;
-      padding: 18px 14px 136px;
+      padding: 18px 14px 156px;
     }
 
     .canvas-scroll::-webkit-scrollbar { width: 4px; }
@@ -129,7 +129,7 @@
 
     @media (max-width: 480px) {
       .ticket-columns { gap: 11px; }
-      .canvas-scroll { padding: 14px 10px 130px; }
+      .canvas-scroll { padding: 14px 10px 150px; }
     }
 
     .ticket-slot {
@@ -189,7 +189,7 @@
       background: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0.05) 0%,
-        rgba(0, 0, 0, 0.22) 52%,
+        rgba(0, 0, 0, 0.25) 50%,
         var(--c1, #0f172a) 99%
       );
     }
@@ -219,7 +219,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transform: translateZ(28px) translateY(-2px);
+      transform: translateZ(28px);
     }
 
     .v-title-logo {
@@ -236,9 +236,9 @@
 
     .v-title-wordmark {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      line-height: 1.12;
+      line-height: 1.14;
       text-align: center;
       letter-spacing: 0.02em;
       text-shadow:
@@ -270,26 +270,29 @@
       margin-top: 6px;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 5px;
     }
 
     .v-pill-badge {
-      font-size: 0.63rem;
+      font-size: 0.62rem;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 7px;
       background: var(--accent, #2563eb);
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
     }
 
     .v-date-pill {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 7px;
       background: rgba(0, 0, 0, 0.45);
       color: #ffffff;
+      white-space: nowrap;
     }
 
     /* Perforation */
@@ -824,12 +827,12 @@
 
         <div class="field">
           <label>Day & Date</label>
-          <input type="text" id="fDateText" placeholder="e.g. Sun, 5 Jun" required />
+          <input type="text" id="fDateText" placeholder="e.g. Fri, 20 May" required />
         </div>
 
         <div class="field">
           <label>Show Time</label>
-          <input type="text" id="fTime" placeholder="e.g. 02:15 PM" />
+          <input type="text" id="fTime" placeholder="e.g. 02:10 PM" />
         </div>
 
         <div class="field">
@@ -854,7 +857,7 @@
 
         <div class="field">
           <label>Language Hint</label>
-          <input type="text" id="fLang" placeholder="e.g. Telugu" />
+          <input type="text" id="fLang" placeholder="e.g. English / Telugu" />
         </div>
 
         <div class="field full">
@@ -908,7 +911,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v4';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v5';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -1015,13 +1018,23 @@
       });
     }
 
+    // Cleans subtitle/special suffixes so TMDB finds the actual theatrical film instead of behind-the-scenes specials
+    function cleanMovieQuery(rawTitle) {
+      return rawTitle
+        .replace(/^(the\s+)?(making\s+of\s+|behind\s+the\s+scenes\s+of\s+|marvel\s+studios\s*:\s*assembled\s*[-–—]?\s*)/i, '')
+        .replace(/\s*\([^)]*\)\s*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     async function fetchMovieMedia(title, langHint, year) {
       const langMap = { telugu: 'te', hindi: 'hi', tamil: 'ta', kannada: 'kn', malayalam: 'ml', english: 'en' };
       const isoLang = langMap[(langHint || '').toLowerCase().trim()] || '';
+      const queryTitle = cleanMovieQuery(title) || title;
 
       try {
         const res = await fetch(
-          `https://api.themoviedb.org/3/search/movie?api_key=${DEFAULT_TMDB_KEY}&query=${encodeURIComponent(title)}`
+          `https://api.themoviedb.org/3/search/movie?api_key=${DEFAULT_TMDB_KEY}&query=${encodeURIComponent(queryTitle)}`
         );
         const data = await res.json();
         const results = data.results || [];
@@ -1030,12 +1043,21 @@
         const targetYear = parseInt(year, 10);
         const scored = results.map(m => {
           let score = 0;
-          if (isoLang && m.original_language === isoLang) score += 120;
+          const mTitle = (m.title || '').toLowerCase();
+          const qLower = queryTitle.toLowerCase();
+
+          // Penalize "Making of" / "Assembled" specials unless user actually searched for them
+          if (/making of|assembled|special|featurette/i.test(mTitle) && !/making of|assembled/i.test(qLower)) {
+            score -= 200;
+          }
+          if (mTitle === qLower) score += 60;
+          if (isoLang && m.original_language === isoLang) score += 110;
+
           const mYear = parseInt((m.release_date || '').slice(0, 4), 10);
           if (!isNaN(targetYear) && !isNaN(mYear)) {
-            score -= Math.abs(targetYear - mYear) * 8;
+            score -= Math.abs(targetYear - mYear) * 10;
           }
-          if (m.poster_path) score += 12;
+          if (m.poster_path) score += 15;
           return { m, score };
         }).sort((a, b) => b.score - a.score);
 
@@ -1064,6 +1086,8 @@
         ? `<img class="v-title-logo" src="${t.logo}" alt="${t.title}" crossorigin="anonymous" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="v-title-wordmark" style="display:none;">${t.title}</div>`
         : `<div class="v-title-wordmark">${t.title}</div>`;
 
+      const dateTimeLabel = `${t.dateText} ${t.year}${t.time ? ' • ' + t.time.replace(/\s+/g, '') : ''}`;
+
       return `
         <article class="v-ticket" style="${vars}">
           <div class="v-poster-zone">
@@ -1077,7 +1101,7 @@
             <div class="v-theatre">${t.theatre}</div>
             <div class="v-screen-date-row">
               <span class="v-pill-badge">${t.screen}</span>
-              <span class="v-date-pill">${t.dateText} ${t.year}${t.time ? ' • ' + t.time : ''}</span>
+              <span class="v-date-pill">${dateTimeLabel}</span>
             </div>
           </div>
 
@@ -1184,25 +1208,40 @@
       document.getElementById('focusBackdrop').classList.remove('active');
     });
 
+    // High-contrast upscaled canvas helper for sharper OCR on mobile screenshots
+    function buildHighContrastCanvas(img) {
+      const scale = img.width < 900 ? 1.5 : 1;
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.filter = 'contrast(1.35) brightness(1.05)';
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      ctx.filter = 'none';
+      return c;
+    }
+
     document.getElementById('ticketFileInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const status = document.getElementById('scanStatus');
-      status.textContent = 'Reading QR code & ticket text...';
+      status.textContent = 'Scanning QR & enhancing text readability...';
 
       const img = new Image();
       img.onload = async () => {
-        const c = document.createElement('canvas');
-        c.width = img.width;
-        c.height = img.height;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0);
+        const rawCanvas = document.createElement('canvas');
+        rawCanvas.width = img.width;
+        rawCanvas.height = img.height;
+        const rawCtx = rawCanvas.getContext('2d');
+        rawCtx.drawImage(img, 0, 0);
 
-        const qr = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        const qr = jsQR(rawCtx.getImageData(0, 0, rawCanvas.width, rawCanvas.height).data, rawCanvas.width, rawCanvas.height);
         if (qr?.data) document.getElementById('fQrData').value = qr.data;
 
+        const ocrCanvas = buildHighContrastCanvas(img);
+
         try {
-          const { data: { text } } = await Tesseract.recognize(file, 'eng');
+          const { data: { text } } = await Tesseract.recognize(ocrCanvas, 'eng');
           const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
           if (/district/i.test(text)) document.getElementById('fPlatform').value = 'District';
@@ -1223,15 +1262,18 @@
             }
           }
 
-          const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9]{4,14})/i);
+          // Booking ID (supports standard alphanumeric IDs and long booking numbers)
+          const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9\/_-]{4,24})/i);
           if (idMatch) document.getElementById('fBookingId').value = idMatch[1].trim();
+
+          // Date & Time extraction (handles "Fri, 20 May | 02:10 PM" or "Sun, 27 Mar | 08:15 AM")
+          const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3})/);
+          if (dateMatch) document.getElementById('fDateText').value = dateMatch[1];
 
           const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
           if (timeMatch) document.getElementById('fTime').value = timeMatch[1].toUpperCase();
 
-          const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3})/);
-          if (dateMatch) document.getElementById('fDateText').value = dateMatch[1];
-
+          // Theatre detection
           const theatreLine = lines.find(l => /(theatre|theater|cinemas|inox|pvr|multiplex|cinepolis|amb|prasads)/i.test(l));
           if (theatreLine) {
             document.getElementById('fTheatre').value = theatreLine
@@ -1240,15 +1282,17 @@
               .trim();
           }
 
+          // Seats detection
           const seatLine = lines.find(l => /(loungers|gold|balcony|executive|recliner|silver|classic)/i.test(l));
           if (seatLine) {
             document.getElementById('fSeats').value = seatLine.replace(/^[^A-Za-z0-9]+/, '').trim();
           }
 
+          // Title detection: look above language/certificate line and clean "The ... of ..." prefixes if needed
           const langIdx = lines.findIndex(l => /\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i.test(l));
           if (langIdx > 0) {
             for (let i = langIdx - 1; i >= Math.max(0, langIdx - 3); i--) {
-              const cleaned = lines[i]
+              let cleaned = lines[i]
                 .replace(/\s*\([^)]*\)\s*$/, '')
                 .replace(/^[^A-Za-z0-9]+/, '')
                 .trim();
@@ -1261,7 +1305,7 @@
           }
 
           document.getElementById('fYear').value = '';
-          status.textContent = 'Extracted! Enter the Year & confirm title.';
+          status.textContent = 'Extracted! Verify fields & enter Year.';
         } catch {
           status.textContent = 'QR scanned — fill details & enter Year.';
         }
@@ -1310,6 +1354,7 @@
       document.getElementById('addModal').classList.remove('open');
     });
 
+    // Dock Controls
     document.getElementById('openAddBtn').addEventListener('click', () => {
       document.getElementById('ticketForm').reset();
       document.getElementById('scanStatus').textContent = '';
