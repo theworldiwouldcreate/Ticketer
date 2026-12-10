@@ -72,6 +72,12 @@
     .app-shell {
       max-width: 780px;
       margin: 0 auto;
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+
+    .app-shell.blurred {
+      filter: blur(11px) brightness(0.75);
+      transform: scale(0.985);
     }
 
     .brand-header {
@@ -133,7 +139,8 @@
 
     .ticket-slot {
       cursor: pointer;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 0;
     }
 
     .ticket-slot:hover {
@@ -143,6 +150,7 @@
     /* Poster-Themed Virtual Ticket */
     .v-ticket {
       position: relative;
+      width: 100%;
       border-radius: 26px;
       overflow: hidden;
       background:
@@ -154,12 +162,11 @@
       border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.24));
       color: #ffffff;
       user-select: none;
-      transform-style: preserve-3d;
     }
 
     .v-poster-zone {
       position: relative;
-      height: 220px;
+      height: 215px;
       width: 100%;
       overflow: hidden;
       display: flex;
@@ -170,7 +177,7 @@
     }
 
     @media (max-width: 480px) {
-      .v-poster-zone { height: 192px; padding: 10px; }
+      .v-poster-zone { height: 186px; padding: 10px; }
     }
 
     .v-poster-img {
@@ -217,7 +224,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transform: translateZ(28px);
     }
 
     .v-title-logo {
@@ -234,7 +240,7 @@
 
     .v-title-wordmark {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
       line-height: 1.14;
       text-align: center;
@@ -253,6 +259,7 @@
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.25);
+      overflow: hidden;
     }
 
     .v-theatre {
@@ -279,7 +286,8 @@
       background: var(--accent, #2563eb);
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-      white-space: nowrap;
+      line-height: 1.25;
+      max-width: 100%;
     }
 
     .v-date-pill {
@@ -287,9 +295,12 @@
       font-weight: 700;
       padding: 3px 7px;
       border-radius: 7px;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.48);
       color: #ffffff;
-      white-space: nowrap;
+      line-height: 1.25;
+      max-width: 100%;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .v-perforation {
@@ -321,14 +332,19 @@
     }
 
     .v-stub {
-      padding: 2px 12px 12px;
+      padding: 2px 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      overflow: hidden;
     }
 
-    .v-stub-meta { min-width: 0; flex: 1; }
+    .v-stub-meta {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
 
     .v-label {
       font-size: 0.58rem;
@@ -339,7 +355,7 @@
     }
 
     .v-seats {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       margin-top: 1px;
       white-space: normal;
@@ -348,15 +364,18 @@
     }
 
     .v-booking-id {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-family: monospace;
       opacity: 0.85;
       margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .v-qr-box {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 10px;
       background: #ffffff;
       padding: 4px;
@@ -375,35 +394,32 @@
 
     /* Levitating Focus Backdrop & 3D Flip */
     @keyframes levitateFloat {
-      0%, 100% { transform: translateY(0px) rotateX(0deg); }
-      50% { transform: translateY(-10px) rotateX(1.5deg); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
     }
 
     .focus-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(6, 9, 17, 0.76);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(6, 9, 17, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      opacity: 0;
-      transition: opacity 0.35s ease;
     }
 
     .focus-backdrop.active {
       display: flex;
-      opacity: 1;
     }
 
     .flip-stage {
       width: 100%;
       max-width: 304px;
       perspective: 1800px;
-      animation: levitateFloat 4.2s ease-in-out infinite;
+      animation: levitateFloat 4s ease-in-out infinite;
     }
 
     .flip-card-inner {
@@ -430,7 +446,7 @@
         0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
     }
 
-    .flip-face .v-poster-zone { height: 276px; }
+    .flip-face .v-poster-zone { height: 270px; }
     .flip-face .v-title-logo { max-height: 56px; }
     .flip-face .v-perforation::before,
     .flip-face .v-perforation::after { background: #0d111c; }
@@ -505,7 +521,6 @@
       word-break: break-word;
     }
 
-    /* Three Back Actions: Edit, Share, Delete */
     .back-actions {
       margin-top: auto;
       display: grid;
@@ -723,12 +738,22 @@
       color: #fff;
       border: none;
     }
+
+    /* Hidden clean export host so shared PNG stays centered and unclipped */
+    #shareExportHost {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 320px;
+      z-index: -1;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
 
   <main class="canvas-scroll">
-    <div class="app-shell">
+    <div class="app-shell" id="appShell">
       <header class="brand-header">
         <div class="brand-lockup">
           <div class="brand-logo-icon" aria-hidden="true">
@@ -749,6 +774,8 @@
       <section class="ticket-columns" id="ticketColumns"></section>
     </div>
   </main>
+
+  <div id="shareExportHost"></div>
 
   <!-- Levitating Focus + 3D Flip Stage -->
   <div class="focus-backdrop" id="focusBackdrop">
@@ -915,7 +942,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v6';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v7';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -926,7 +953,6 @@
         `${tickets.length} ${tickets.length === 1 ? 'Ticket' : 'Tickets'}`;
     }
 
-    // Known film normalization & release year hints
     function normalizeKnownMovie(rawTitle, fullText = '') {
       const combined = `${rawTitle} ${fullText}`;
       if (/\bthe\s+odyssey\b|\bodyssey\b/i.test(combined)) {
@@ -935,7 +961,6 @@
       return { title: rawTitle, year: '', lang: '' };
     }
 
-    // Theatre & Screen Specs Intelligence (e.g. Prasads Screen 6 -> PCX)
     function inferVenueAndScreenSpecs(theatre, screen, rawText = '') {
       const tLower = (theatre || '').toLowerCase();
       const sLower = (screen || '').toLowerCase();
@@ -1174,15 +1199,23 @@
       });
     }
 
-    // Export levitating ticket card as PNG and share via Web Share API (or download on desktop)
-    async function shareTicketCard(ticket, frontEl, shareBtn) {
+    // Renders a clean, centered snapshot outside the 3D transform stage so shared PNGs stay aligned
+    async function shareTicketCard(ticket, shareBtn) {
       const originalLabel = shareBtn.textContent;
       shareBtn.textContent = 'Sharing...';
+      const host = document.getElementById('shareExportHost');
       try {
-        const cardNode = frontEl.querySelector('.v-ticket');
-        const dataUrl = await htmlToImage.toPng(cardNode, {
+        host.innerHTML = renderTicketFront(ticket);
+        const exportCard = host.firstElementChild;
+        exportCard.style.width = '320px';
+        exportCard.style.borderRadius = '24px';
+        const posterZone = exportCard.querySelector('.v-poster-zone');
+        if (posterZone) posterZone.style.height = '240px';
+
+        const dataUrl = await htmlToImage.toPng(exportCard, {
           pixelRatio: 2,
-          cacheBust: true
+          cacheBust: true,
+          backgroundColor: '#10141f'
         });
         const res = await fetch(dataUrl);
         const blob = await res.blob();
@@ -1204,11 +1237,13 @@
       } catch {
         alert('Could not generate share image. Try again.');
       } finally {
+        host.innerHTML = '';
         shareBtn.textContent = originalLabel;
       }
     }
 
     function openEditModal(ticket) {
+      document.getElementById('appShell').classList.remove('blurred');
       document.getElementById('focusBackdrop').classList.remove('active');
       document.getElementById('formModalTitle').textContent = 'Edit Virtual Ticket';
       document.getElementById('createTicketBtn').textContent = 'Save Changes';
@@ -1230,6 +1265,11 @@
       document.getElementById('fQrData').value = ticket.qrData || '';
 
       document.getElementById('addModal').classList.add('open');
+    }
+
+    function closeFocusOverlay() {
+      document.getElementById('focusBackdrop').classList.remove('active');
+      document.getElementById('appShell').classList.remove('blurred');
     }
 
     function openTicketFocus(id) {
@@ -1297,16 +1337,17 @@
       const shareBtn = back.querySelector('#shareTicketBtn');
       shareBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        shareTicketCard(t, front, shareBtn);
+        shareTicketCard(t, shareBtn);
       });
 
       back.querySelector('#delTicketBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         tickets = tickets.filter(item => item.id !== id);
         renderGrid();
-        backdrop.classList.remove('active');
+        closeFocusOverlay();
       });
 
+      document.getElementById('appShell').classList.add('blurred');
       backdrop.classList.add('active');
     }
 
@@ -1315,9 +1356,7 @@
       document.getElementById('flipCardInner').classList.toggle('flipped');
     });
 
-    document.getElementById('focusBackdrop').addEventListener('click', () => {
-      document.getElementById('focusBackdrop').classList.remove('active');
-    });
+    document.getElementById('focusBackdrop').addEventListener('click', closeFocusOverlay);
 
     function buildHighContrastCanvas(img) {
       const scale = img.width < 900 ? 1.6 : 1.15;
@@ -1362,7 +1401,6 @@
           const langMatch = text.match(/\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i);
           if (langMatch) document.getElementById('fLang').value = langMatch[1];
 
-          // Screen detection (handles "SCREEN 6", "SCREEN 6 EPIQ", "AUDI ...", or single-screen venues)
           let detectedScreen = '';
           const screenMatch = text.match(/(SCREEN\s*\d+[^\n]*|AUDI(?:TORIUM)?\s*\d+[^\n]*)/i);
           if (screenMatch) {
@@ -1374,11 +1412,9 @@
             }
           }
 
-          // Booking ID
           const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9\/_-]{4,24})/i);
           if (idMatch) document.getElementById('fBookingId').value = idMatch[1].trim();
 
-          // Date & Time
           const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3}(?:\s*\d{4})?)/);
           let detectedYear = '';
           if (dateMatch) {
@@ -1390,7 +1426,6 @@
           const timeMatch = text.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
           if (timeMatch) document.getElementById('fTime').value = timeMatch[1].toUpperCase();
 
-          // Theatre detection
           let detectedTheatre = '';
           const theatreLine = lines.find(l => /(prasad|theatre|theater|cinemas|inox|pvr|multiplex|cinepolis|amb)/i.test(l));
           if (theatreLine) {
@@ -1401,19 +1436,22 @@
             document.getElementById('fTheatre').value = detectedTheatre;
           }
 
-          // Seat detection (handles "LOUNGERS - A4", "GOLD - G1, G2", "BALCONY-A8 - 9", "QR - E10...")
+          // Strip theatre/venue prefix if a seat line contains both
           const seatLine = lines.find(l =>
             /(loungers|gold|balcony|executive|recliner|silver|classic|platinum|prime)/i.test(l) ||
             /^QR\s*[-–—]/i.test(l)
           );
           if (seatLine) {
-            document.getElementById('fSeats').value = seatLine
+            const cleanedSeat = seatLine
+              .replace(/^.*?(?:loungers|gold|balcony|executive|recliner|silver|classic|platinum|prime)/i, (m) =>
+                m.replace(/^.*?:/, '').trim()
+              )
               .replace(/^[^A-Za-z0-9]+/, '')
               .replace(/\s+/g, ' ')
               .trim();
+            document.getElementById('fSeats').value = cleanedSeat;
           }
 
-          // Title detection
           let detectedTitle = '';
           const langIdx = lines.findIndex(l => /\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i.test(l));
           if (langIdx > 0) {
@@ -1430,7 +1468,6 @@
             }
           }
 
-          // Apply known movie rules (such as "The Odyssey" -> 2026) and venue/screen specs (such as Prasads Screen 6 -> PCX)
           const knownMovie = normalizeKnownMovie(detectedTitle, text);
           if (knownMovie.title) document.getElementById('fTitle').value = knownMovie.title;
           if (knownMovie.lang) document.getElementById('fLang').value = knownMovie.lang;
