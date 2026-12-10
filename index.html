@@ -124,7 +124,6 @@
       border: 1px solid var(--border-subtle);
     }
 
-    /* Cinephile Filter Bar */
     .filter-strip {
       display: flex;
       align-items: center;
@@ -171,7 +170,6 @@
       max-width: 155px;
     }
 
-    /* Two Vertical Columns */
     .ticket-columns {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -242,7 +240,7 @@
       background: linear-gradient(
         to bottom,
         rgba(0, 0, 0, 0.05) 0%,
-        rgba(0, 0, 0, 0.25) 50%,
+        rgba(0, 0, 0, 0.28) 52%,
         var(--c1, #0f172a) 99%
       );
     }
@@ -258,7 +256,7 @@
       text-transform: uppercase;
       padding: 4px 8px;
       border-radius: 99px;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
@@ -665,10 +663,10 @@
       max-width: 440px;
       max-height: 88vh;
       overflow-y: auto;
-      border-radius: 26px;
+      border-radius: 28px;
       background: var(--modal-bg);
       border: 1px solid var(--border-subtle);
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14);
       padding: 18px;
     }
 
@@ -682,6 +680,7 @@
     .modal-head h2 {
       font-size: 1.05rem;
       font-weight: 800;
+      letter-spacing: 0.02em;
     }
 
     .upload-card {
@@ -690,7 +689,7 @@
       gap: 12px;
       padding: 14px;
       border-radius: 18px;
-      background: rgba(37, 99, 235, 0.12);
+      background: rgba(37, 99, 235, 0.14);
       border: 1.5px solid rgba(59, 130, 246, 0.45);
       cursor: pointer;
       margin-bottom: 12px;
@@ -738,7 +737,7 @@
     .field input, .field select, .field textarea {
       width: 100%;
       padding: 9px 11px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border-subtle);
       background: var(--input-bg);
       color: var(--text-primary);
@@ -752,21 +751,21 @@
       margin-top: 14px;
       padding: 12px;
       border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 15px;
+      background: radial-gradient(circle at 30% 25%, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
       color: #fff;
       font-weight: 800;
       font-size: 0.86rem;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45), inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
     }
 
     .btn-row { display: flex; gap: 8px; margin-top: 10px; }
 
     .sec-btn {
       flex: 1;
-      padding: 10px;
-      border-radius: 12px;
+      padding: 11px;
+      border-radius: 14px;
       border: 1px solid var(--border-subtle);
       background: var(--input-bg);
       color: var(--text-primary);
@@ -777,31 +776,40 @@
     }
 
     .sec-btn.primary {
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      background: radial-gradient(circle at 30% 25%, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
       color: #fff;
       border: none;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.4);
     }
 
     .collage-picker-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 220px;
+      gap: 8px;
+      max-height: 230px;
       overflow-y: auto;
-      margin: 10px 0;
+      margin: 12px 0;
     }
 
     .collage-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding: 8px 10px;
-      border-radius: 12px;
+      border-radius: 15px;
       background: var(--input-bg);
       border: 1px solid var(--border-subtle);
       font-size: 0.78rem;
       cursor: pointer;
+    }
+
+    .collage-thumb {
+      width: 34px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #090d16;
+      flex-shrink: 0;
     }
 
     .collage-item input { width: auto; accent-color: #2563eb; }
@@ -828,7 +836,6 @@
         <div class="ticket-count-pill" id="ticketCountPill">0 Tickets</div>
       </header>
 
-      <!-- Cinephile Year, Venue & Platform Filters -->
       <div class="filter-strip" id="filterStrip">
         <button class="filter-chip active" data-year="ALL">All</button>
         <button class="filter-chip" data-year="2026">2026</button>
@@ -994,13 +1001,13 @@
   <div class="modal-overlay" id="collageModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Ticket Collage Maker</h2>
+        <h2>Collage Studio</h2>
         <button class="mini-btn" id="closeCollageBtn">✕</button>
       </div>
 
       <div class="form-grid">
         <div class="field">
-          <label>Quick Select By</label>
+          <label>Quick Select</label>
           <select id="collagePresetSelect">
             <option value="CUSTOM">Manual Selection</option>
             <option value="YEAR_2026">Year: 2026</option>
@@ -1012,7 +1019,7 @@
         </div>
         <div class="field">
           <label>Collage Title</label>
-          <input type="text" id="collageHeadingInput" value="MY CINEMA VAULT" />
+          <input type="text" id="collageHeadingInput" value="TICKETER ARCHIVE" />
         </div>
       </div>
 
@@ -1058,13 +1065,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v8';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v9';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let activeYearFilter = 'ALL';
     let activeVenueFilter = 'ALL';
     let activePlatformFilter = 'ALL';
+
+    function cleanSeatString(raw) {
+      return (raw || '')
+        .replace(/^.*?(?:cinemas|theatre|theater|multiplex|inox|pvr|prasad)[^:]*:\s*/i, '')
+        .replace(/^[^A-Za-z0-9]+/, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     function saveTickets() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
@@ -1085,7 +1100,6 @@
       if (venues.includes(activeVenueFilter)) venueSelect.value = activeVenueFilter;
       else activeVenueFilter = 'ALL';
 
-      // Rebuild year chips while keeping venue & platform selects
       const allYearChips = ['ALL', ...baseYears, ...extraYears].map(yr => {
         const label = yr === 'ALL' ? 'All' : yr;
         const cls = activeYearFilter === yr ? 'filter-chip active' : 'filter-chip';
@@ -1254,7 +1268,6 @@
         .trim();
     }
 
-    // Queries TMDB for poster, transparent logo, and release year
     async function fetchMovieMedia(title, langHint, year) {
       const langMap = { telugu: 'te', hindi: 'hi', tamil: 'ta', kannada: 'kn', malayalam: 'ml', english: 'en' };
       const isoLang = langMap[(langHint || '').toLowerCase().trim()] || '';
@@ -1310,7 +1323,6 @@
       }
     }
 
-    // Auto-fill Year when movie title changes if Year is empty or user enters a title
     let yearLookupTimer = null;
     document.getElementById('fTitle').addEventListener('input', (e) => {
       clearTimeout(yearLookupTimer);
@@ -1359,7 +1371,7 @@
           <div class="v-stub">
             <div class="v-stub-meta">
               <div class="v-label">Seats</div>
-              <div class="v-seats">${t.seats || 'General'}</div>
+              <div class="v-seats">${cleanSeatString(t.seats) || 'General'}</div>
               <div class="v-booking-id">${t.bookingId || ''}</div>
             </div>
             <div class="v-qr-box">${makeQrSvg(t.qrData || t.bookingId || t.title)}</div>
@@ -1424,7 +1436,7 @@
       return lines.length;
     }
 
-    // Precision 2D Canvas renderer so shared virtual tickets stay centered with zero drift
+    // High-legibility 2D Canvas renderer: framed poster top + solid rich stub bottom (no text collision)
     async function renderTicketToCanvas(t, width = 600, height = 980) {
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -1435,7 +1447,6 @@
       const c2 = t.colors?.c2 || '#090d16';
       const accent = t.colors?.accent || '#3b82f6';
 
-      // Outer rounded card
       drawRoundRect(ctx, 0, 0, width, height, 44);
       const bgGrad = ctx.createLinearGradient(0, 0, width, height);
       bgGrad.addColorStop(0, c1);
@@ -1447,9 +1458,8 @@
       drawRoundRect(ctx, 0, 0, width, height, 44);
       ctx.clip();
 
-      // Poster artwork top region
       const posterImg = await loadImageForCanvas(t.poster);
-      const posterH = Math.round(height * 0.48);
+      const posterH = Math.round(height * 0.45);
       if (posterImg) {
         const imgAspect = posterImg.width / posterImg.height;
         const boxAspect = width / posterH;
@@ -1464,86 +1474,91 @@
         ctx.drawImage(posterImg, dx, dy, dw, dh);
       }
 
-      const fadeGrad = ctx.createLinearGradient(0, posterH * 0.35, 0, posterH + 40);
-      fadeGrad.addColorStop(0, 'rgba(0,0,0,0.05)');
-      fadeGrad.addColorStop(1, c1);
+      // Smooth blend from poster into rich solid lower stub so details never clash with poster art
+      const fadeGrad = ctx.createLinearGradient(0, posterH * 0.45, 0, posterH + 28);
+      fadeGrad.addColorStop(0, 'rgba(12, 16, 28, 0.02)');
+      fadeGrad.addColorStop(0.75, 'rgba(12, 16, 28, 0.88)');
+      fadeGrad.addColorStop(1, '#0d121e');
       ctx.fillStyle = fadeGrad;
-      ctx.fillRect(0, 0, width, posterH + 40);
+      ctx.fillRect(0, 0, width, posterH + 28);
 
-      // Platform badge top-right
-      ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#0d121e';
+      ctx.fillRect(0, posterH + 26, width, height - posterH - 26);
+
+      // Platform pill top-right
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
       const platText = (t.platform || 'TICKET').toUpperCase();
-      const platW = ctx.measureText(platText).width + 28;
-      drawRoundRect(ctx, width - platW - 28, 28, platW, 36, 18);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      const platW = ctx.measureText(platText).width + 26;
+      drawRoundRect(ctx, width - platW - 24, 24, platW, 34, 17);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(platText, width - platW / 2 - 28, 46);
+      ctx.fillText(platText, width - platW / 2 - 24, 41);
 
-      // Centered Logo or Title in Poster Zone
+      // Centered Logo or Wordmark above lower stub
       const logoImg = await loadImageForCanvas(t.logo);
       ctx.textAlign = 'center';
       if (logoImg) {
         const maxLogoW = width * 0.72;
-        const maxLogoH = 96;
+        const maxLogoH = 88;
         const ratio = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
         const lw = logoImg.width * ratio;
         const lh = logoImg.height * ratio;
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 18;
-        ctx.drawImage(logoImg, (width - lw) / 2, posterH - lh - 18, lw, lh);
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = 16;
+        ctx.drawImage(logoImg, (width - lw) / 2, posterH - lh - 8, lw, lh);
         ctx.shadowBlur = 0;
       } else {
-        ctx.font = '700 44px "Space Grotesk", sans-serif';
+        ctx.font = '700 40px "Space Grotesk", sans-serif';
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 16;
-        ctx.fillText(t.title || 'Movie', width / 2, posterH - 36);
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = 14;
+        ctx.fillText(t.title || 'Movie', width / 2, posterH - 28);
         ctx.shadowBlur = 0;
       }
 
-      // Highlighted Theatre + Screen + Date Box
-      const boxX = 28, boxY = posterH + 14, boxW = width - 56, boxH = 195;
-      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 26);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      // Highlighted Theatre + Screen + Date Box on solid stub
+      const boxX = 28, boxY = posterH + 34, boxW = width - 56, boxH = 205;
+      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 24);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
-      const thLines = drawWrappedText(ctx, t.theatre || '', boxX + 22, boxY + 20, boxW - 44, 34, 2);
+      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      const thLines = drawWrappedText(ctx, t.theatre || '', boxX + 20, boxY + 18, boxW - 40, 32, 2);
 
-      const pillY = boxY + 24 + thLines * 34 + 12;
-      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      const pillY = boxY + 22 + thLines * 32 + 12;
+      ctx.font = '800 19px "Plus Jakarta Sans", sans-serif';
       const scrLabel = t.screen || 'SCREEN';
-      const scrW = ctx.measureText(scrLabel).width + 24;
-      drawRoundRect(ctx, boxX + 22, pillY, scrW, 38, 12);
+      const scrW = Math.min(boxW - 40, ctx.measureText(scrLabel).width + 24);
+      drawRoundRect(ctx, boxX + 20, pillY, scrW, 36, 11);
       ctx.fillStyle = accent;
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
-      ctx.fillText(scrLabel, boxX + 34, pillY + 19);
+      ctx.fillText(scrLabel, boxX + 32, pillY + 18);
 
       const dateLabel = `${t.dateText || ''} ${t.year || ''}${t.time ? ' • ' + t.time : ''}`.trim();
-      const dateY = pillY + 48;
-      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-      const dateW = Math.min(boxW - 44, ctx.measureText(dateLabel).width + 24);
-      drawRoundRect(ctx, boxX + 22, dateY, dateW, 38, 12);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+      const dateY = pillY + 46;
+      ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
+      const dateW = Math.min(boxW - 40, ctx.measureText(dateLabel).width + 24);
+      drawRoundRect(ctx, boxX + 20, dateY, dateW, 36, 11);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(dateLabel, boxX + 34, dateY + 19);
+      ctx.fillText(dateLabel, boxX + 32, dateY + 18);
 
-      // Perforated divider + side cutouts
+      // Perforated divider
       const perfY = boxY + boxH + 28;
       ctx.setLineDash([12, 10]);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(32, perfY);
@@ -1551,29 +1566,30 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Bottom Stub: Seats + Booking ID on left, QR on right
+      // Bottom Stub: Clean Seats + Booking ID on left, QR on right
       const stubTop = perfY + 26;
-      const qrSize = 136;
+      const qrSize = 132;
       const qrX = width - qrSize - 32;
       const qrY = stubTop;
+      const textMaxW = qrX - 54;
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
-      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('SEATS', 32, stubTop);
 
+      const cleanSeats = cleanSeatString(t.seats) || 'General';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
-      drawWrappedText(ctx, t.seats || 'General', 32, stubTop + 26, qrX - 52, 32, 2);
+      ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      drawWrappedText(ctx, cleanSeats, 32, stubTop + 24, textMaxW, 30, 2);
 
       if (t.bookingId) {
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.font = '600 19px monospace';
-        ctx.fillText(t.bookingId, 32, height - 58);
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = '600 17px monospace';
+        drawWrappedText(ctx, String(t.bookingId), 32, stubTop + 92, textMaxW, 22, 2);
       }
 
-      // Draw crisp QR code directly onto canvas
       const qr = qrcode(0, 'M');
       qr.addData(t.qrData || t.bookingId || t.title || 'TICKETER');
       qr.make();
@@ -1628,7 +1644,6 @@
       }
     }
 
-    // Collage Studio Logic
     function openCollageModal() {
       const list = document.getElementById('collagePickerList');
       const visible = getFilteredTickets();
@@ -1636,8 +1651,11 @@
       list.innerHTML = pool.map((t, idx) => `
         <label class="collage-item">
           <input type="checkbox" class="collage-chk" value="${t.id}" ${idx < 4 ? 'checked' : ''} />
-          <span style="flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.title} (${t.year || ''})</span>
-          <span style="font-size:0.68rem;opacity:0.75;">${t.theatre}</span>
+          ${t.poster ? `<img class="collage-thumb" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" />` : `<div class="collage-thumb"></div>`}
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title} (${t.year || ''})</div>
+            <div style="font-size:0.68rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.theatre}</div>
+          </div>
         </label>
       `).join('');
       document.getElementById('collagePresetSelect').value = 'CUSTOM';
@@ -1698,14 +1716,17 @@
         outCanvas.height = outH;
         const octx = outCanvas.getContext('2d');
 
-        octx.fillStyle = '#0c101b';
+        const grad = octx.createLinearGradient(0, 0, 0, outH);
+        grad.addColorStop(0, '#141a2b');
+        grad.addColorStop(1, '#090d16');
+        octx.fillStyle = grad;
         octx.fillRect(0, 0, outW, outH);
 
         octx.fillStyle = '#ffffff';
-        octx.font = '700 34px "Space Grotesk", sans-serif';
+        octx.font = '700 32px "Space Grotesk", sans-serif';
         octx.textAlign = 'center';
         octx.textBaseline = 'middle';
-        const heading = (document.getElementById('collageHeadingInput').value.trim() || 'TICKETER COLLAGE').toUpperCase();
+        const heading = (document.getElementById('collageHeadingInput').value.trim() || 'TICKETER ARCHIVE').toUpperCase();
         octx.fillText(heading, outW / 2, headerH / 2 + 8);
 
         for (let i = 0; i < chosen.length; i++) {
@@ -1743,7 +1764,7 @@
       document.getElementById('fYear').value = ticket.year || '';
       document.getElementById('fDateText').value = ticket.dateText || '';
       document.getElementById('fTime').value = ticket.time || '';
-      document.getElementById('fSeats').value = ticket.seats || '';
+      document.getElementById('fSeats').value = cleanSeatString(ticket.seats) || '';
       document.getElementById('fBookingId').value = ticket.bookingId || '';
       document.getElementById('fPlatform').value = ticket.platform || 'BookMyShow';
       document.getElementById('fLang').value = ticket.lang || '';
@@ -1799,7 +1820,7 @@
             </div>
             <div class="back-stat">
               <div class="v-label">Seats</div>
-              <div class="back-stat-val">${t.seats || 'N/A'}</div>
+              <div class="back-stat-val">${cleanSeatString(t.seats) || 'N/A'}</div>
             </div>
             <div class="back-stat">
               <div class="v-label">Booking ID</div>
@@ -1856,14 +1877,6 @@
       return c;
     }
 
-    // Cleans stray leading OCR symbols like "r]" or "|" on seat strings
-    function cleanSeatString(raw) {
-      return (raw || '')
-        .replace(/^[^A-Za-z0-9]+/, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
     document.getElementById('ticketFileInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1909,7 +1922,6 @@
           const idMatch = text.match(/BOOKING\s*ID[:\s]*([A-Z0-9\/_-]{4,24})/i);
           if (idMatch) document.getElementById('fBookingId').value = idMatch[1].trim();
 
-          // Keep date & time parsing intact as requested
           const dateMatch = text.match(/([A-Za-z]{3,9},\s*\d{1,2}\s*[A-Za-z]{3}(?:\s*\d{4})?)/);
           let detectedYear = '';
           if (dateMatch) {
@@ -1931,7 +1943,6 @@
             document.getElementById('fTheatre').value = detectedTheatre;
           }
 
-          // Reliable seat line detection (cleans leading OCR symbols like "r]")
           const seatIdx = lines.findIndex(l =>
             /(loungers|gold|balcony|executive|recliner|silver|classic|platinum|prime|royal)/i.test(l) ||
             /^QR\s*[-–—]/i.test(l)
@@ -1941,9 +1952,6 @@
             if (/^SEATS?$/i.test(rawSeat) && lines[seatIdx + 1]) {
               rawSeat = lines[seatIdx + 1];
             }
-            rawSeat = rawSeat.replace(/^.*?(?:loungers|gold|balcony|executive|recliner|silver|classic|platinum|prime|royal)/i, (m) =>
-              m.replace(/^.*?:/, '').trim()
-            );
             document.getElementById('fSeats').value = cleanSeatString(rawSeat);
           } else {
             const seatsLabelIdx = lines.findIndex(l => /^SEATS?$/i.test(l));
@@ -2061,7 +2069,6 @@
       document.getElementById('addModal').classList.remove('open');
     });
 
-    // Filters & Dock Controls
     document.getElementById('venueFilterSelect').addEventListener('change', (e) => {
       activeVenueFilter = e.target.value;
       renderGrid();
