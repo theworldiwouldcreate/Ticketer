@@ -14,9 +14,9 @@
     :root {
       --bg: #eef2ff;
       --dock-outer: linear-gradient(145deg, #f8faff, #e2e8f8);
-      --dock-shadow: 0 18px 40px rgba(30, 41, 82, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+      --dock-shadow: 0 14px 30px rgba(30, 41, 82, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.9);
       --btn-surface: linear-gradient(145deg, #f6f8ff, #dde5f7);
-      --btn-shadow: 0 8px 18px rgba(30, 41, 82, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.95), inset 0 -2px 4px rgba(148, 163, 184, 0.25);
+      --btn-shadow: 0 6px 14px rgba(30, 41, 82, 0.12), inset 0 2px 3px rgba(255, 255, 255, 0.95);
       --btn-icon: #475569;
       --modal-bg: #f8faff;
       --text-primary: #0f172a;
@@ -28,9 +28,9 @@
     [data-theme="dark"] {
       --bg: #10141f;
       --dock-outer: linear-gradient(145deg, #23293a, #131722);
-      --dock-shadow: 0 22px 48px rgba(4, 7, 14, 0.72), inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
+      --dock-shadow: 0 16px 36px rgba(4, 7, 14, 0.68), inset 0 1.5px 2px rgba(255, 255, 255, 0.1);
       --btn-surface: linear-gradient(145deg, #f1f5ff, #cbd5ec);
-      --btn-shadow: 0 10px 22px rgba(4, 7, 14, 0.5), inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(100, 116, 139, 0.35);
+      --btn-shadow: 0 8px 16px rgba(4, 7, 14, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.95);
       --btn-icon: #334155;
       --modal-bg: #1b2030;
       --text-primary: #f8fafc;
@@ -52,12 +52,13 @@
       color: var(--text-primary);
       font-family: 'Plus Jakarta Sans', sans-serif;
       overflow: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .canvas-scroll {
       height: 100vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       scroll-behavior: smooth;
       padding: 18px 14px 156px;
     }
@@ -71,12 +72,11 @@
     .app-shell {
       max-width: 780px;
       margin: 0 auto;
-      transition: filter 0.3s ease, transform 0.3s ease;
+      transition: filter 0.25s ease;
     }
 
     .app-shell.blurred {
-      filter: blur(11px) brightness(0.75);
-      transform: scale(0.985);
+      filter: blur(8px) brightness(0.75);
     }
 
     .brand-header {
@@ -99,7 +99,7 @@
       border-radius: 11px;
       background: radial-gradient(circle at 30% 25%, #1e293b, #090d16);
       border: 1px solid rgba(96, 165, 250, 0.45);
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -146,14 +146,12 @@
       font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .filter-chip.active {
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       color: #ffffff;
       border-color: transparent;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
     }
 
     .filter-select {
@@ -184,27 +182,24 @@
 
     .ticket-slot {
       cursor: pointer;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s ease;
       min-width: 0;
+      will-change: transform;
     }
 
-    .ticket-slot:hover {
-      transform: translateY(-5px) scale(1.015);
+    .ticket-slot:active {
+      transform: scale(0.97);
     }
 
-    /* Poster-Themed Virtual Ticket */
+    /* Poster-Themed Virtual Ticket (GPU-friendly for older phones) */
     .v-ticket {
       position: relative;
       width: 100%;
       border-radius: 26px;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 85% 12%, var(--glow, rgba(59, 130, 246, 0.38)), transparent 58%),
-        linear-gradient(168deg, var(--c1, #1e293b) 0%, var(--c2, #090d16) 100%);
-      box-shadow:
-        0 18px 36px -8px var(--glow, rgba(59, 130, 246, 0.42)),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.32);
-      border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.24));
+      background: linear-gradient(168deg, var(--c1, #1e293b) 0%, var(--c2, #090d16) 100%);
+      box-shadow: 0 14px 28px -8px var(--glow, rgba(59, 130, 246, 0.35));
+      border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.22));
       color: #ffffff;
       user-select: none;
     }
@@ -231,7 +226,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 18%;
+      object-position: center 15%;
     }
 
     .v-poster-fade {
@@ -239,8 +234,8 @@
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.05) 0%,
-        rgba(0, 0, 0, 0.28) 52%,
+        rgba(0, 0, 0, 0.06) 0%,
+        rgba(0, 0, 0, 0.35) 55%,
         var(--c1, #0f172a) 99%
       );
     }
@@ -256,8 +251,7 @@
       text-transform: uppercase;
       padding: 4px 8px;
       border-radius: 99px;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(8px);
+      background: rgba(9, 13, 22, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
@@ -278,9 +272,7 @@
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
-      filter:
-        drop-shadow(0 6px 12px rgba(0, 0, 0, 0.95))
-        drop-shadow(0 0 14px rgba(255, 255, 255, 0.16));
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.95));
     }
 
     .v-title-wordmark {
@@ -290,9 +282,7 @@
       line-height: 1.14;
       text-align: center;
       letter-spacing: 0.02em;
-      text-shadow:
-        0 4px 14px rgba(0, 0, 0, 0.95),
-        0 1px 3px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.95);
     }
 
     .v-highlight-box {
@@ -301,9 +291,8 @@
       margin: 6px 10px 0;
       padding: 9px 10px;
       border-radius: 15px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 20, 34, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       overflow: hidden;
     }
 
@@ -330,7 +319,6 @@
       border-radius: 7px;
       background: var(--accent, #2563eb);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
       line-height: 1.25;
       max-width: 100%;
     }
@@ -340,7 +328,7 @@
       font-weight: 700;
       padding: 3px 7px;
       border-radius: 7px;
-      background: rgba(0, 0, 0, 0.48);
+      background: rgba(0, 0, 0, 0.52);
       color: #ffffff;
       line-height: 1.25;
       max-width: 100%;
@@ -364,7 +352,6 @@
       height: 18px;
       border-radius: 50%;
       background: var(--bg);
-      transition: background 0.3s ease;
     }
 
     .v-perforation::before { left: -9px; }
@@ -373,7 +360,7 @@
     .v-dash-line {
       width: 100%;
       margin: 0 14px;
-      border-top: 2px dashed rgba(255, 255, 255, 0.26);
+      border-top: 2px dashed rgba(255, 255, 255, 0.24);
     }
 
     .v-stub {
@@ -440,16 +427,14 @@
     /* Levitating Focus Backdrop & 3D Flip */
     @keyframes levitateFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+      50% { transform: translateY(-8px); }
     }
 
     .focus-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(6, 9, 17, 0.62);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 9, 17, 0.68);
       display: none;
       align-items: center;
       justify-content: center;
@@ -461,15 +446,16 @@
     .flip-stage {
       width: 100%;
       max-width: 304px;
-      perspective: 1800px;
-      animation: levitateFloat 4s ease-in-out infinite;
+      perspective: 1600px;
+      animation: levitateFloat 4.2s ease-in-out infinite;
+      will-change: transform;
     }
 
     .flip-card-inner {
       position: relative;
       width: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+      transition: transform 0.6s cubic-bezier(0.34, 1.35, 0.64, 1);
       cursor: pointer;
     }
 
@@ -482,9 +468,7 @@
     }
 
     .flip-face .v-ticket {
-      box-shadow:
-        0 34px 70px rgba(0, 0, 0, 0.78),
-        0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.78);
     }
 
     .flip-face .v-poster-zone { height: 270px; }
@@ -499,25 +483,11 @@
       border-radius: 26px;
       background: linear-gradient(160deg, var(--c1, #1e293b), var(--c2, #090d16));
       border: 1.5px solid var(--borderGlow, rgba(255, 255, 255, 0.25));
-      box-shadow:
-        0 34px 70px rgba(0, 0, 0, 0.78),
-        0 0 42px var(--glow, rgba(59, 130, 246, 0.45));
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.78);
       padding: 18px 16px;
       color: #ffffff;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-    }
-
-    .back-watermark {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.14;
-      filter: blur(8px);
-      pointer-events: none;
-      border-radius: 26px;
     }
 
     .back-content {
@@ -561,6 +531,26 @@
       line-height: 1.28;
       word-break: break-word;
     }
+
+    .share-options-box {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      gap: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .share-options-box label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .share-options-box input { width: auto; accent-color: #60a5fa; }
 
     .back-actions {
       margin-top: auto;
@@ -625,7 +615,7 @@
       background: var(--btn-surface);
       box-shadow: var(--btn-shadow);
       color: var(--btn-icon);
-      transition: transform 0.16s ease;
+      transition: transform 0.15s ease;
     }
 
     .dock-tile:active { transform: scale(0.92); }
@@ -635,7 +625,7 @@
       height: 62px;
       border-radius: 21px;
       background: radial-gradient(circle at 30% 25%, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.5),
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.48),
                   inset 0 2px 4px rgba(255, 255, 255, 0.75);
       color: #ffffff;
     }
@@ -648,8 +638,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(8, 11, 20, 0.72);
-      backdrop-filter: blur(12px);
+      background: rgba(8, 11, 20, 0.76);
       display: none;
       align-items: center;
       justify-content: center;
@@ -666,7 +655,7 @@
       border-radius: 28px;
       background: var(--modal-bg);
       border: 1px solid var(--border-subtle);
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
       padding: 18px;
     }
 
@@ -681,6 +670,23 @@
       font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: 0.02em;
+    }
+
+    .section-block {
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .section-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #60a5fa;
+      margin-bottom: 8px;
     }
 
     .upload-card {
@@ -757,7 +763,7 @@
       font-weight: 800;
       font-size: 0.86rem;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45), inset 0 1.5px 2px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.45);
     }
 
     .btn-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -786,9 +792,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 230px;
+      max-height: 210px;
       overflow-y: auto;
-      margin: 12px 0;
+      margin: 10px 0;
     }
 
     .collage-item {
@@ -845,11 +851,12 @@
           <option value="ALL">All Theatres</option>
         </select>
         <select class="filter-select" id="platformFilterSelect" title="Filter by App">
-          <option value="ALL">All Apps</option>
+          <option value="ALL">All Sources</option>
           <option value="BookMyShow">BookMyShow</option>
           <option value="District">District</option>
           <option value="PVR">PVR Cinemas</option>
           <option value="Cinépolis">Cinépolis</option>
+          <option value="Venue">Venue / Box Office</option>
         </select>
       </div>
 
@@ -878,7 +885,7 @@
         </svg>
       </button>
 
-      <button class="dock-tile" id="openCollageBtn" title="Multi-Ticket Collage & Share">
+      <button class="dock-tile" id="openCollageBtn" title="Vertical Story Collage & Share">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <rect x="3" y="3" width="8" height="8" rx="2"/>
           <rect x="13" y="3" width="8" height="8" rx="2"/>
@@ -915,7 +922,7 @@
         <div class="upload-icon-badge">↑</div>
         <div>
           <div style="font-weight:800;font-size:0.86rem;">Choose Ticket Image</div>
-          <div style="font-size:0.7rem;color:var(--text-secondary);margin-top:2px;">BookMyShow • District • PVR • Cinépolis</div>
+          <div style="font-size:0.7rem;color:var(--text-secondary);margin-top:2px;">BookMyShow • District • PVR • Cinépolis • Venue</div>
         </div>
         <input type="file" id="ticketFileInput" accept="image/*" hidden />
       </label>
@@ -966,12 +973,13 @@
         </div>
 
         <div class="field">
-          <label>Platform</label>
+          <label>Booking Source</label>
           <select id="fPlatform">
             <option value="BookMyShow">BookMyShow</option>
             <option value="District">District</option>
             <option value="PVR">PVR Cinemas</option>
             <option value="Cinépolis">Cinépolis</option>
+            <option value="Venue">Venue / Box Office</option>
           </select>
         </div>
 
@@ -997,11 +1005,11 @@
     </div>
   </div>
 
-  <!-- Multi-Ticket Collage Studio Modal -->
+  <!-- Vertical Story Collage Studio Modal -->
   <div class="modal-overlay" id="collageModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Collage Studio</h2>
+        <h2>Story Collage Studio</h2>
         <button class="mini-btn" id="closeCollageBtn">✕</button>
       </div>
 
@@ -1013,59 +1021,68 @@
             <option value="YEAR_2026">Year: 2026</option>
             <option value="YEAR_2025">Year: 2025</option>
             <option value="YEAR_2024">Year: 2024</option>
-            <option value="RANDOM_4">Random Pick (Up to 4)</option>
-            <option value="ALL">All Visible Tickets</option>
+            <option value="RANDOM_4">Random 4</option>
+            <option value="ALL">All Visible</option>
           </select>
         </div>
         <div class="field">
-          <label>Collage Title</label>
-          <input type="text" id="collageHeadingInput" value="TICKETER ARCHIVE" />
+          <label>Story Caption</label>
+          <input type="text" id="collageHeadingInput" value="TICKETER STORY" />
         </div>
+      </div>
+
+      <div class="share-options-box" style="margin-top:10px;">
+        <label><input type="checkbox" id="collageIncludeQr" /> Include QR</label>
+        <label><input type="checkbox" id="collageIncludeId" /> Include Booking ID</label>
       </div>
 
       <div class="collage-picker-list" id="collagePickerList"></div>
 
       <div class="btn-row">
-        <button type="button" class="sec-btn primary" id="generateCollageShareBtn">Create & Share Collage</button>
+        <button type="button" class="sec-btn primary" id="generateCollageShareBtn">Create & Share Story Collage</button>
       </div>
     </div>
   </div>
 
-  <!-- JSON Import / Export Modal -->
+  <!-- Clear & Structured JSON Import / Export Modal -->
   <div class="modal-overlay" id="jsonModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>JSON Import / Export</h2>
+        <h2>JSON Backup & Restore</h2>
         <button class="mini-btn" id="closeJsonBtn">✕</button>
       </div>
 
-      <div class="field full">
-        <label>Custom JSON File Name</label>
-        <input type="text" id="jsonFileName" value="ticketer-tickets" />
+      <div class="section-block">
+        <div class="section-badge">Export Tickets</div>
+        <div class="field full">
+          <label>Custom File Name (.json)</label>
+          <input type="text" id="jsonFileName" value="ticketer-tickets" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="sec-btn primary" id="downloadJsonBtn">Export .JSON File</button>
+          <button type="button" class="sec-btn" id="copyJsonBtn">Copy JSON Text</button>
+        </div>
       </div>
 
-      <div class="btn-row">
-        <button type="button" class="sec-btn primary" id="downloadJsonBtn">Download .JSON</button>
-        <button type="button" class="sec-btn" id="copyJsonBtn">Copy JSON</button>
-      </div>
-
-      <div class="field full" style="margin-top:12px;">
-        <label>JSON Body</label>
-        <textarea id="jsonTextArea" rows="6" placeholder='[{"title":"..."}]'></textarea>
-      </div>
-
-      <div class="btn-row">
-        <label class="sec-btn" style="cursor:pointer;">
-          Load .JSON File
-          <input type="file" id="importJsonFileInput" accept=".json,application/json" hidden />
-        </label>
-        <button type="button" class="sec-btn primary" id="importJsonTextBtn">Import JSON</button>
+      <div class="section-block">
+        <div class="section-badge">Import Tickets</div>
+        <div class="field full">
+          <label>Paste JSON Array or Upload .JSON File</label>
+          <textarea id="jsonTextArea" rows="5" placeholder='[{"title":"..."}]'></textarea>
+        </div>
+        <div class="btn-row">
+          <label class="sec-btn" style="cursor:pointer;">
+            Choose .JSON File
+            <input type="file" id="importJsonFileInput" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="sec-btn primary" id="importJsonTextBtn">Import JSON</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v9';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v10';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -1177,7 +1194,7 @@
       const now = new Date();
       const diffMs = now - target;
       const absDays = Math.floor(Math.abs(diffMs) / 86400000);
-      if (absDays === 0) return 'Today at the cinema';
+      if (absDays === 0) return 'Today';
       const suffix = diffMs >= 0 ? 'ago' : 'ahead';
       const years = Math.floor(absDays / 365);
       const months = Math.floor((absDays % 365) / 30);
@@ -1201,8 +1218,8 @@
         c1: '#1e293b',
         c2: '#090d16',
         accent: '#d97706',
-        glow: 'rgba(217, 119, 6, 0.45)',
-        borderGlow: 'rgba(245, 158, 11, 0.42)'
+        glow: 'rgba(217, 119, 6, 0.42)',
+        borderGlow: 'rgba(245, 158, 11, 0.4)'
       };
       if (!imgUrl) return fallback;
 
@@ -1212,10 +1229,10 @@
         img.onload = () => {
           try {
             const c = document.createElement('canvas');
-            c.width = 48; c.height = 48;
+            c.width = 36; c.height = 36;
             const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, 48, 48);
-            const d = ctx.getImageData(0, 0, 48, 48).data;
+            ctx.drawImage(img, 0, 0, 36, 36);
+            const d = ctx.getImageData(0, 0, 36, 36).data;
 
             let bestR = 180, bestG = 120, bestB = 45, bestScore = -1;
             let sumR = 0, sumG = 0, sumB = 0, count = 0;
@@ -1248,8 +1265,8 @@
               c1: `rgb(${c1R}, ${c1G}, ${c1B})`,
               c2: `rgb(${Math.max(10, Math.round(c1R * 0.3))}, ${Math.max(10, Math.round(c1G * 0.3))}, ${Math.max(14, Math.round(c1B * 0.32))})`,
               accent: `rgb(${aR}, ${aG}, ${aB})`,
-              glow: `rgba(${aR}, ${aG}, ${aB}, 0.46)`,
-              borderGlow: `rgba(${aR}, ${aG}, ${aB}, 0.42)`
+              glow: `rgba(${aR}, ${aG}, ${aB}, 0.42)`,
+              borderGlow: `rgba(${aR}, ${aG}, ${aB}, 0.4)`
             });
           } catch {
             resolve(fallback);
@@ -1268,6 +1285,7 @@
         .trim();
     }
 
+    // Uses clean backdrop/still when available so poster artwork doesn't double-print baked-in title text
     async function fetchMovieMedia(title, langHint, year) {
       const langMap = { telugu: 'te', hindi: 'hi', tamil: 'ta', kannada: 'kn', malayalam: 'ml', english: 'en' };
       const isoLang = langMap[(langHint || '').toLowerCase().trim()] || '';
@@ -1313,8 +1331,14 @@
           imgData.logos?.find(l => l.iso_639_1 === 'en') ||
           imgData.logos?.[0];
 
+        // Prefer text-free backdrop when a logo is available so title isn't duplicated twice
+        const cleanBackdrop = imgData.backdrops?.find(b => !b.iso_639_1 || b.iso_639_1 === 'xx');
+        const chosenArt = (logoObj && cleanBackdrop)
+          ? `https://image.tmdb.org/t/p/w780${cleanBackdrop.file_path}`
+          : (best.poster_path ? `https://image.tmdb.org/t/p/w500${best.poster_path}` : '');
+
         return {
-          poster: best.poster_path ? `https://image.tmdb.org/t/p/w500${best.poster_path}` : '',
+          poster: chosenArt,
           logo: logoObj ? `https://image.tmdb.org/t/p/w500${logoObj.file_path}` : '',
           releaseYear
         };
@@ -1352,7 +1376,7 @@
       return `
         <article class="v-ticket" style="${vars}">
           <div class="v-poster-zone">
-            ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" onerror="this.style.display='none';" />` : ''}
+            ${t.poster ? `<img class="v-poster-img" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" loading="lazy" onerror="this.style.display='none';" />` : ''}
             <div class="v-poster-fade"></div>
             <span class="v-platform-tag">${t.platform}</span>
             <div class="v-logo-float">${logoHtml}</div>
@@ -1436,8 +1460,25 @@
       return lines.length;
     }
 
-    // High-legibility 2D Canvas renderer: framed poster top + solid rich stub bottom (no text collision)
-    async function renderTicketToCanvas(t, width = 600, height = 980) {
+    // Draws the TICKETER corner emblem cleanly without obstructing content
+    function drawCornerEmblem(ctx, x, y, size = 38) {
+      ctx.save();
+      drawRoundRect(ctx, x, y, size, size, 10);
+      ctx.fillStyle = 'rgba(13, 18, 30, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#60a5fa';
+      ctx.font = `800 ${Math.round(size * 0.42)}px "Space Grotesk", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('T', x + size / 2, y + size / 2 + 1);
+      ctx.restore();
+    }
+
+    async function renderTicketToCanvas(t, width = 540, height = 880, opts = { showQr: true, showId: true, showAgo: true }) {
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -1447,7 +1488,7 @@
       const c2 = t.colors?.c2 || '#090d16';
       const accent = t.colors?.accent || '#3b82f6';
 
-      drawRoundRect(ctx, 0, 0, width, height, 44);
+      drawRoundRect(ctx, 0, 0, width, height, 38);
       const bgGrad = ctx.createLinearGradient(0, 0, width, height);
       bgGrad.addColorStop(0, c1);
       bgGrad.addColorStop(1, c2);
@@ -1455,11 +1496,11 @@
       ctx.fill();
 
       ctx.save();
-      drawRoundRect(ctx, 0, 0, width, height, 44);
+      drawRoundRect(ctx, 0, 0, width, height, 38);
       ctx.clip();
 
       const posterImg = await loadImageForCanvas(t.poster);
-      const posterH = Math.round(height * 0.45);
+      const posterH = Math.round(height * 0.44);
       if (posterImg) {
         const imgAspect = posterImg.width / posterImg.height;
         const boxAspect = width / posterH;
@@ -1474,139 +1515,150 @@
         ctx.drawImage(posterImg, dx, dy, dw, dh);
       }
 
-      // Smooth blend from poster into rich solid lower stub so details never clash with poster art
-      const fadeGrad = ctx.createLinearGradient(0, posterH * 0.45, 0, posterH + 28);
-      fadeGrad.addColorStop(0, 'rgba(12, 16, 28, 0.02)');
+      const fadeGrad = ctx.createLinearGradient(0, posterH * 0.42, 0, posterH + 24);
+      fadeGrad.addColorStop(0, 'rgba(12, 16, 28, 0.04)');
       fadeGrad.addColorStop(0.75, 'rgba(12, 16, 28, 0.88)');
       fadeGrad.addColorStop(1, '#0d121e');
       ctx.fillStyle = fadeGrad;
-      ctx.fillRect(0, 0, width, posterH + 28);
+      ctx.fillRect(0, 0, width, posterH + 24);
 
       ctx.fillStyle = '#0d121e';
-      ctx.fillRect(0, posterH + 26, width, height - posterH - 26);
+      ctx.fillRect(0, posterH + 22, width, height - posterH - 22);
 
       // Platform pill top-right
-      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
       const platText = (t.platform || 'TICKET').toUpperCase();
-      const platW = ctx.measureText(platText).width + 26;
-      drawRoundRect(ctx, width - platW - 24, 24, platW, 34, 17);
+      const platW = ctx.measureText(platText).width + 22;
+      drawRoundRect(ctx, width - platW - 20, 20, platW, 30, 15);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(platText, width - platW / 2 - 24, 41);
+      ctx.fillText(platText, width - platW / 2 - 20, 35);
 
-      // Centered Logo or Wordmark above lower stub
+      // Centered Logo or Title
       const logoImg = await loadImageForCanvas(t.logo);
       ctx.textAlign = 'center';
       if (logoImg) {
         const maxLogoW = width * 0.72;
-        const maxLogoH = 88;
+        const maxLogoH = 78;
         const ratio = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
         const lw = logoImg.width * ratio;
         const lh = logoImg.height * ratio;
         ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 16;
-        ctx.drawImage(logoImg, (width - lw) / 2, posterH - lh - 8, lw, lh);
+        ctx.shadowBlur = 14;
+        ctx.drawImage(logoImg, (width - lw) / 2, posterH - lh - 6, lw, lh);
         ctx.shadowBlur = 0;
       } else {
-        ctx.font = '700 40px "Space Grotesk", sans-serif';
+        ctx.font = '700 34px "Space Grotesk", sans-serif';
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 14;
-        ctx.fillText(t.title || 'Movie', width / 2, posterH - 28);
+        ctx.shadowBlur = 12;
+        ctx.fillText(t.title || 'Movie', width / 2, posterH - 24);
         ctx.shadowBlur = 0;
       }
 
-      // Highlighted Theatre + Screen + Date Box on solid stub
-      const boxX = 28, boxY = posterH + 34, boxW = width - 56, boxH = 205;
-      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 24);
+      // Highlighted Theatre + Screen + Date & Time-Ago
+      const boxX = 24, boxY = posterH + 30, boxW = width - 48, boxH = 212;
+      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 22);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
-      const thLines = drawWrappedText(ctx, t.theatre || '', boxX + 20, boxY + 18, boxW - 40, 32, 2);
+      ctx.font = '800 23px "Plus Jakarta Sans", sans-serif';
+      const thLines = drawWrappedText(ctx, t.theatre || '', boxX + 18, boxY + 16, boxW - 36, 28, 2);
 
-      const pillY = boxY + 22 + thLines * 32 + 12;
-      ctx.font = '800 19px "Plus Jakarta Sans", sans-serif';
+      const pillY = boxY + 20 + thLines * 28 + 10;
+      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
       const scrLabel = t.screen || 'SCREEN';
-      const scrW = Math.min(boxW - 40, ctx.measureText(scrLabel).width + 24);
-      drawRoundRect(ctx, boxX + 20, pillY, scrW, 36, 11);
+      const scrW = Math.min(boxW - 36, ctx.measureText(scrLabel).width + 22);
+      drawRoundRect(ctx, boxX + 18, pillY, scrW, 32, 10);
       ctx.fillStyle = accent;
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
-      ctx.fillText(scrLabel, boxX + 32, pillY + 18);
+      ctx.fillText(scrLabel, boxX + 29, pillY + 16);
 
       const dateLabel = `${t.dateText || ''} ${t.year || ''}${t.time ? ' • ' + t.time : ''}`.trim();
-      const dateY = pillY + 46;
-      ctx.font = '700 19px "Plus Jakarta Sans", sans-serif';
-      const dateW = Math.min(boxW - 40, ctx.measureText(dateLabel).width + 24);
-      drawRoundRect(ctx, boxX + 20, dateY, dateW, 36, 11);
+      const dateY = pillY + 40;
+      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
+      const dateW = Math.min(boxW - 36, ctx.measureText(dateLabel).width + 22);
+      drawRoundRect(ctx, boxX + 18, dateY, dateW, 32, 10);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(dateLabel, boxX + 32, dateY + 18);
+      ctx.fillText(dateLabel, boxX + 29, dateY + 16);
 
-      // Perforated divider
-      const perfY = boxY + boxH + 28;
-      ctx.setLineDash([12, 10]);
+      if (opts.showAgo !== false) {
+        const agoLabel = `Watched ${getRelativeTimeline(t.dateText, t.year)}`;
+        const agoY = dateY + 40;
+        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.fillText(agoLabel, boxX + 18, agoY + 10);
+      }
+
+      // Perforated line
+      const perfY = boxY + boxH + 22;
+      ctx.setLineDash([10, 9]);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(32, perfY);
-      ctx.lineTo(width - 32, perfY);
+      ctx.moveTo(28, perfY);
+      ctx.lineTo(width - 28, perfY);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Bottom Stub: Clean Seats + Booking ID on left, QR on right
-      const stubTop = perfY + 26;
-      const qrSize = 132;
-      const qrX = width - qrSize - 32;
-      const qrY = stubTop;
-      const textMaxW = qrX - 54;
+      // Bottom Stub: Seats + Optional Booking ID + Optional QR + Corner Logo
+      const stubTop = perfY + 20;
+      const qrSize = opts.showQr !== false ? 116 : 0;
+      const qrX = width - qrSize - 26;
+      const textMaxW = opts.showQr !== false ? (qrX - 46) : (width - 52);
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = 'rgba(255,255,255,0.68)';
-      ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('SEATS', 32, stubTop);
+      ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('SEATS', 28, stubTop);
 
       const cleanSeats = cleanSeatString(t.seats) || 'General';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
-      drawWrappedText(ctx, cleanSeats, 32, stubTop + 24, textMaxW, 30, 2);
+      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+      drawWrappedText(ctx, cleanSeats, 28, stubTop + 22, textMaxW, 27, 2);
 
-      if (t.bookingId) {
+      if (opts.showId !== false && t.bookingId) {
         ctx.fillStyle = 'rgba(255,255,255,0.78)';
-        ctx.font = '600 17px monospace';
-        drawWrappedText(ctx, String(t.bookingId), 32, stubTop + 92, textMaxW, 22, 2);
+        ctx.font = '600 15px monospace';
+        drawWrappedText(ctx, String(t.bookingId), 28, stubTop + 82, textMaxW, 20, 1);
       }
 
-      const qr = qrcode(0, 'M');
-      qr.addData(t.qrData || t.bookingId || t.title || 'TICKETER');
-      qr.make();
-      const count = qr.getModuleCount();
-      drawRoundRect(ctx, qrX, qrY, qrSize, qrSize, 18);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      const pad = 10;
-      const cell = (qrSize - pad * 2) / count;
-      ctx.fillStyle = '#090d16';
-      for (let r = 0; r < count; r++) {
-        for (let col = 0; col < count; col++) {
-          if (qr.isDark(r, col)) {
-            ctx.fillRect(qrX + pad + col * cell, qrY + pad + r * cell, cell + 0.5, cell + 0.5);
+      if (opts.showQr !== false) {
+        const qr = qrcode(0, 'M');
+        qr.addData(t.qrData || t.bookingId || t.title || 'TICKETER');
+        qr.make();
+        const count = qr.getModuleCount();
+        drawRoundRect(ctx, qrX, stubTop, qrSize, qrSize, 15);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        const pad = 8;
+        const cell = (qrSize - pad * 2) / count;
+        ctx.fillStyle = '#090d16';
+        for (let r = 0; r < count; r++) {
+          for (let col = 0; col < count; col++) {
+            if (qr.isDark(r, col)) {
+              ctx.fillRect(qrX + pad + col * cell, stubTop + pad + r * cell, cell + 0.5, cell + 0.5);
+            }
           }
         }
       }
+
+      // Corner TICKETER emblem tucked cleanly in bottom-left margin
+      drawCornerEmblem(ctx, 20, height - 52, 34);
 
       ctx.restore();
       return canvas;
@@ -1625,17 +1677,17 @@
       }
     }
 
-    async function shareTicketCard(ticket, shareBtn) {
+    async function shareTicketCard(ticket, shareBtn, opts) {
       const orig = shareBtn.textContent;
       shareBtn.textContent = 'Sharing...';
       try {
-        const canvas = await renderTicketToCanvas(ticket, 600, 980);
+        const canvas = await renderTicketToCanvas(ticket, 540, 880, opts);
         const safe = `${(ticket.title || 'ticket').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ticket.png`;
         await shareCanvasBlob(
           canvas,
           safe,
           `${ticket.title} — ${ticket.theatre}`,
-          `${ticket.title} at ${ticket.theatre} (${ticket.screen}) on ${ticket.dateText} ${ticket.year}`
+          `${ticket.title} (${getRelativeTimeline(ticket.dateText, ticket.year)}) at ${ticket.theatre}`
         );
       } catch {
         alert('Could not share ticket image.');
@@ -1650,11 +1702,11 @@
       const pool = visible.length ? visible : tickets;
       list.innerHTML = pool.map((t, idx) => `
         <label class="collage-item">
-          <input type="checkbox" class="collage-chk" value="${t.id}" ${idx < 4 ? 'checked' : ''} />
-          ${t.poster ? `<img class="collage-thumb" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" />` : `<div class="collage-thumb"></div>`}
+          <input type="checkbox" class="collage-chk" value="${t.id}" ${idx < 6 ? 'checked' : ''} />
+          ${t.poster ? `<img class="collage-thumb" src="${t.poster}" alt="${t.title}" crossorigin="anonymous" loading="lazy" />` : `<div class="collage-thumb"></div>`}
           <div style="flex:1;min-width:0;">
             <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title} (${t.year || ''})</div>
-            <div style="font-size:0.68rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.theatre}</div>
+            <div style="font-size:0.68rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.theatre} • ${getRelativeTimeline(t.dateText, t.year)}</div>
           </div>
         </label>
       `).join('');
@@ -1689,6 +1741,7 @@
       }
     });
 
+    // Vertical Story/Status Collage Builder (fits up to 10 tickets cleanly in a tall 2-column vertical canvas)
     document.getElementById('generateCollageShareBtn').addEventListener('click', async () => {
       const btn = document.getElementById('generateCollageShareBtn');
       const selectedIds = [...document.querySelectorAll('.collage-chk:checked')].map(c => c.value);
@@ -1698,18 +1751,21 @@
         return;
       }
 
+      const showQr = document.getElementById('collageIncludeQr').checked;
+      const showId = document.getElementById('collageIncludeId').checked;
+
       btn.disabled = true;
-      btn.textContent = 'Rendering Collage...';
+      btn.textContent = 'Building Story Collage...';
 
       try {
         const cols = chosen.length === 1 ? 1 : 2;
         const rows = Math.ceil(chosen.length / cols);
-        const cardW = 460;
-        const cardH = 750;
-        const gap = 24;
-        const headerH = 96;
+        const cardW = 360;
+        const cardH = 590;
+        const gap = 16;
+        const headerH = 84;
         const outW = cols * cardW + (cols + 1) * gap;
-        const outH = headerH + rows * cardH + (rows + 1) * gap;
+        const outH = headerH + rows * cardH + (rows + 1) * gap + 24;
 
         const outCanvas = document.createElement('canvas');
         outCanvas.width = outW;
@@ -1717,20 +1773,24 @@
         const octx = outCanvas.getContext('2d');
 
         const grad = octx.createLinearGradient(0, 0, 0, outH);
-        grad.addColorStop(0, '#141a2b');
-        grad.addColorStop(1, '#090d16');
+        grad.addColorStop(0, '#121829');
+        grad.addColorStop(1, '#080b14');
         octx.fillStyle = grad;
         octx.fillRect(0, 0, outW, outH);
 
         octx.fillStyle = '#ffffff';
-        octx.font = '700 32px "Space Grotesk", sans-serif';
+        octx.font = '700 28px "Space Grotesk", sans-serif';
         octx.textAlign = 'center';
         octx.textBaseline = 'middle';
-        const heading = (document.getElementById('collageHeadingInput').value.trim() || 'TICKETER ARCHIVE').toUpperCase();
+        const heading = (document.getElementById('collageHeadingInput').value.trim() || 'TICKETER STORY').toUpperCase();
         octx.fillText(heading, outW / 2, headerH / 2 + 8);
 
         for (let i = 0; i < chosen.length; i++) {
-          const tkCanvas = await renderTicketToCanvas(chosen[i], cardW, cardH);
+          const tkCanvas = await renderTicketToCanvas(chosen[i], cardW, cardH, {
+            showQr,
+            showId,
+            showAgo: true
+          });
           const r = Math.floor(i / cols);
           const c = i % cols;
           const x = gap + c * (cardW + gap);
@@ -1738,14 +1798,16 @@
           octx.drawImage(tkCanvas, x, y);
         }
 
-        const slug = heading.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'ticketer-collage';
+        drawCornerEmblem(octx, outW - 52, outH - 52, 34);
+
+        const slug = heading.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'ticketer-story-collage';
         await shareCanvasBlob(outCanvas, `${slug}.png`, heading, `${chosen.length} tickets from TICKETER`);
         document.getElementById('collageModal').classList.remove('open');
       } catch {
         alert('Failed to generate collage.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Create & Share Collage';
+        btn.textContent = 'Create & Share Story Collage';
       }
     });
 
@@ -1794,10 +1856,9 @@
       const vars = `--c1:${t.colors.c1};--c2:${t.colors.c2};--accent:${t.colors.accent};--glow:${t.colors.glow};--borderGlow:${t.colors.borderGlow || 'rgba(255,255,255,0.22)'};`;
       back.setAttribute('style', vars);
       back.innerHTML = `
-        ${t.poster ? `<img class="back-watermark" src="${t.poster}" alt="" crossorigin="anonymous" />` : ''}
         <div class="back-content">
           <div>
-            <div class="timeline-chip">${getRelativeTimeline(t.dateText, t.year)}</div>
+            <div class="timeline-chip">Watched ${getRelativeTimeline(t.dateText, t.year)}</div>
             <h3 style="font-size:1.15rem;font-weight:800;margin-top:8px;">${t.title}</h3>
           </div>
 
@@ -1823,9 +1884,14 @@
               <div class="back-stat-val">${cleanSeatString(t.seats) || 'N/A'}</div>
             </div>
             <div class="back-stat">
-              <div class="v-label">Booking ID</div>
+              <div class="v-label">Booking ID (${t.platform})</div>
               <div class="back-stat-val" style="font-family:monospace;">${t.bookingId || 'N/A'}</div>
             </div>
+          </div>
+
+          <div class="share-options-box" onclick="event.stopPropagation()">
+            <label><input type="checkbox" id="optShareQr" checked /> QR Code</label>
+            <label><input type="checkbox" id="optShareId" checked /> Booking ID</label>
           </div>
 
           <div class="back-actions">
@@ -1844,7 +1910,12 @@
       const shareBtn = back.querySelector('#shareTicketBtn');
       shareBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        shareTicketCard(t, shareBtn);
+        const opts = {
+          showQr: back.querySelector('#optShareQr').checked,
+          showId: back.querySelector('#optShareId').checked,
+          showAgo: true
+        };
+        shareTicketCard(t, shareBtn, opts);
       });
 
       back.querySelector('#delTicketBtn').addEventListener('click', (e) => {
@@ -1866,12 +1937,12 @@
     document.getElementById('focusBackdrop').addEventListener('click', closeFocusOverlay);
 
     function buildHighContrastCanvas(img) {
-      const scale = img.width < 900 ? 1.6 : 1.15;
+      const scale = img.width < 900 ? 1.5 : 1.0;
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * scale);
       c.height = Math.round(img.height * scale);
       const ctx = c.getContext('2d');
-      ctx.filter = 'contrast(1.4) brightness(1.06)';
+      ctx.filter = 'contrast(1.35) brightness(1.05)';
       ctx.drawImage(img, 0, 0, c.width, c.height);
       ctx.filter = 'none';
       return c;
@@ -1903,6 +1974,7 @@
           if (/district/i.test(text)) document.getElementById('fPlatform').value = 'District';
           else if (/pvr/i.test(text)) document.getElementById('fPlatform').value = 'PVR';
           else if (/cinepolis/i.test(text)) document.getElementById('fPlatform').value = 'Cinépolis';
+          else if (/box\s*office|counter|venue/i.test(text) && !/bookmyshow/i.test(text)) document.getElementById('fPlatform').value = 'Venue';
           else document.getElementById('fPlatform').value = 'BookMyShow';
 
           const langMatch = text.match(/\b(Telugu|Hindi|Tamil|Kannada|Malayalam|English)\b/i);
@@ -2118,7 +2190,7 @@
       await navigator.clipboard.writeText(JSON.stringify(tickets, null, 2));
       const b = document.getElementById('copyJsonBtn');
       b.textContent = 'Copied';
-      setTimeout(() => (b.textContent = 'Copy JSON'), 1200);
+      setTimeout(() => (b.textContent = 'Copy JSON Text'), 1200);
     });
 
     document.getElementById('importJsonTextBtn').addEventListener('click', () => {
