@@ -191,7 +191,6 @@
       transform: scale(0.97);
     }
 
-    /* Poster-Themed Virtual Ticket (GPU-friendly for older phones) */
     .v-ticket {
       position: relative;
       width: 100%;
@@ -206,7 +205,7 @@
 
     .v-poster-zone {
       position: relative;
-      height: 215px;
+      height: 230px;
       width: 100%;
       overflow: hidden;
       display: flex;
@@ -217,7 +216,7 @@
     }
 
     @media (max-width: 480px) {
-      .v-poster-zone { height: 186px; padding: 10px; }
+      .v-poster-zone { height: 200px; padding: 10px; }
     }
 
     .v-poster-img {
@@ -226,7 +225,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 15%;
+      object-position: center 14%;
     }
 
     .v-poster-fade {
@@ -234,8 +233,8 @@
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.06) 0%,
-        rgba(0, 0, 0, 0.35) 55%,
+        rgba(0, 0, 0, 0.02) 0%,
+        rgba(0, 0, 0, 0.18) 62%,
         var(--c1, #0f172a) 99%
       );
     }
@@ -259,14 +258,14 @@
       position: relative;
       z-index: 4;
       width: 100%;
-      min-height: 44px;
+      min-height: 40px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .v-title-logo {
-      max-height: 48px;
+      max-height: 44px;
       max-width: 90%;
       object-fit: contain;
       background: transparent !important;
@@ -277,7 +276,7 @@
 
     .v-title-wordmark {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       line-height: 1.14;
       text-align: center;
@@ -291,7 +290,7 @@
       margin: 6px 10px 0;
       padding: 9px 10px;
       border-radius: 15px;
-      background: rgba(15, 20, 34, 0.52);
+      background: rgba(15, 20, 34, 0.56);
       border: 1px solid rgba(255, 255, 255, 0.2);
       overflow: hidden;
     }
@@ -338,7 +337,7 @@
 
     .v-perforation {
       position: relative;
-      height: 20px;
+      height: 18px;
       display: flex;
       align-items: center;
       margin: 2px 0;
@@ -471,7 +470,7 @@
       box-shadow: 0 28px 56px rgba(0, 0, 0, 0.78);
     }
 
-    .flip-face .v-poster-zone { height: 270px; }
+    .flip-face .v-poster-zone { height: 280px; }
     .flip-face .v-title-logo { max-height: 56px; }
     .flip-face .v-perforation::before,
     .flip-face .v-perforation::after { background: #0d111c; }
@@ -1082,7 +1081,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ticketer_virtual_tickets_v10';
+    const STORAGE_KEY = 'ticketer_virtual_tickets_v11';
     const DEFAULT_TMDB_KEY = '307b7b8ef035c6aa336900aef4e203bd';
 
     let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -1226,7 +1225,9 @@
       return new Promise((resolve) => {
         const img = new Image();
         img.crossOrigin = 'Anonymous';
+        const timer = setTimeout(() => resolve(fallback), 3500);
         img.onload = () => {
+          clearTimeout(timer);
           try {
             const c = document.createElement('canvas');
             c.width = 36; c.height = 36;
@@ -1272,7 +1273,10 @@
             resolve(fallback);
           }
         };
-        img.onerror = () => resolve(fallback);
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(fallback);
+        };
         img.src = imgUrl;
       });
     }
@@ -1285,7 +1289,6 @@
         .trim();
     }
 
-    // Uses clean backdrop/still when available so poster artwork doesn't double-print baked-in title text
     async function fetchMovieMedia(title, langHint, year) {
       const langMap = { telugu: 'te', hindi: 'hi', tamil: 'ta', kannada: 'kn', malayalam: 'ml', english: 'en' };
       const isoLang = langMap[(langHint || '').toLowerCase().trim()] || '';
@@ -1331,7 +1334,6 @@
           imgData.logos?.find(l => l.iso_639_1 === 'en') ||
           imgData.logos?.[0];
 
-        // Prefer text-free backdrop when a logo is available so title isn't duplicated twice
         const cleanBackdrop = imgData.backdrops?.find(b => !b.iso_639_1 || b.iso_639_1 === 'xx');
         const chosenArt = (logoObj && cleanBackdrop)
           ? `https://image.tmdb.org/t/p/w780${cleanBackdrop.file_path}`
@@ -1422,13 +1424,20 @@
       });
     }
 
-    function loadImageForCanvas(url) {
+    function loadImageSafe(url) {
       return new Promise((resolve) => {
         if (!url) return resolve(null);
         const img = new Image();
-        img.crossOrigin = 'Anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
+        img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 4000);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
         img.src = url;
       });
     }
@@ -1460,11 +1469,10 @@
       return lines.length;
     }
 
-    // Draws the TICKETER corner emblem cleanly without obstructing content
-    function drawCornerEmblem(ctx, x, y, size = 38) {
+    function drawCornerEmblem(ctx, x, y, size = 34) {
       ctx.save();
       drawRoundRect(ctx, x, y, size, size, 10);
-      ctx.fillStyle = 'rgba(13, 18, 30, 0.85)';
+      ctx.fillStyle = 'rgba(13, 18, 30, 0.88)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(96, 165, 250, 0.55)';
       ctx.lineWidth = 1.5;
@@ -1478,90 +1486,99 @@
       ctx.restore();
     }
 
-    async function renderTicketToCanvas(t, width = 540, height = 880, opts = { showQr: true, showId: true, showAgo: true }) {
+    // Compact, adaptive canvas card so poster characters show clearly and unused QR/ID space collapses
+    async function renderTicketToCanvas(t, width = 520, height = 780, opts = { showQr: true, showId: true, showAgo: true }) {
+      const hasQr = opts.showQr !== false;
+      const hasId = opts.showId !== false && Boolean(t.bookingId);
+      const effectiveHeight = (!hasQr && !hasId) ? Math.round(height * 0.84) : height;
+
       const canvas = document.createElement('canvas');
       canvas.width = width;
-      canvas.height = height;
+      canvas.height = effectiveHeight;
       const ctx = canvas.getContext('2d');
 
       const c1 = t.colors?.c1 || '#1e293b';
       const c2 = t.colors?.c2 || '#090d16';
       const accent = t.colors?.accent || '#3b82f6';
 
-      drawRoundRect(ctx, 0, 0, width, height, 38);
-      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      drawRoundRect(ctx, 0, 0, width, effectiveHeight, 36);
+      const bgGrad = ctx.createLinearGradient(0, 0, width, effectiveHeight);
       bgGrad.addColorStop(0, c1);
       bgGrad.addColorStop(1, c2);
       ctx.fillStyle = bgGrad;
       ctx.fill();
 
       ctx.save();
-      drawRoundRect(ctx, 0, 0, width, height, 38);
+      drawRoundRect(ctx, 0, 0, width, effectiveHeight, 36);
       ctx.clip();
 
-      const posterImg = await loadImageForCanvas(t.poster);
-      const posterH = Math.round(height * 0.44);
-      if (posterImg) {
-        const imgAspect = posterImg.width / posterImg.height;
-        const boxAspect = width / posterH;
-        let dw = width, dh = posterH, dx = 0, dy = 0;
-        if (imgAspect > boxAspect) {
-          dw = posterH * imgAspect;
-          dx = (width - dw) / 2;
-        } else {
-          dh = width / imgAspect;
-          dy = 0;
+      const posterH = Math.round(effectiveHeight * 0.50);
+      try {
+        const posterImg = await loadImageSafe(t.poster);
+        if (posterImg) {
+          const imgAspect = posterImg.width / posterImg.height;
+          const boxAspect = width / posterH;
+          let dw = width, dh = posterH, dx = 0, dy = 0;
+          if (imgAspect > boxAspect) {
+            dw = posterH * imgAspect;
+            dx = (width - dw) / 2;
+          } else {
+            dh = width / imgAspect;
+            dy = 0;
+          }
+          ctx.drawImage(posterImg, dx, dy, dw, dh);
         }
-        ctx.drawImage(posterImg, dx, dy, dw, dh);
-      }
+      } catch {}
 
-      const fadeGrad = ctx.createLinearGradient(0, posterH * 0.42, 0, posterH + 24);
-      fadeGrad.addColorStop(0, 'rgba(12, 16, 28, 0.04)');
-      fadeGrad.addColorStop(0.75, 'rgba(12, 16, 28, 0.88)');
+      const fadeGrad = ctx.createLinearGradient(0, posterH * 0.58, 0, posterH + 18);
+      fadeGrad.addColorStop(0, 'rgba(12, 16, 28, 0.0)');
+      fadeGrad.addColorStop(0.75, 'rgba(12, 16, 28, 0.86)');
       fadeGrad.addColorStop(1, '#0d121e');
       ctx.fillStyle = fadeGrad;
-      ctx.fillRect(0, 0, width, posterH + 24);
+      ctx.fillRect(0, 0, width, posterH + 18);
 
       ctx.fillStyle = '#0d121e';
-      ctx.fillRect(0, posterH + 22, width, height - posterH - 22);
+      ctx.fillRect(0, posterH + 16, width, effectiveHeight - posterH - 16);
 
       // Platform pill top-right
-      ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '800 14px "Plus Jakarta Sans", sans-serif';
       const platText = (t.platform || 'TICKET').toUpperCase();
-      const platW = ctx.measureText(platText).width + 22;
-      drawRoundRect(ctx, width - platW - 20, 20, platW, 30, 15);
+      const platW = ctx.measureText(platText).width + 20;
+      drawRoundRect(ctx, width - platW - 18, 18, platW, 28, 14);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(platText, width - platW / 2 - 20, 35);
+      ctx.fillText(platText, width - platW / 2 - 18, 32);
 
-      // Centered Logo or Title
-      const logoImg = await loadImageForCanvas(t.logo);
-      ctx.textAlign = 'center';
-      if (logoImg) {
-        const maxLogoW = width * 0.72;
-        const maxLogoH = 78;
-        const ratio = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
-        const lw = logoImg.width * ratio;
-        const lh = logoImg.height * ratio;
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 14;
-        ctx.drawImage(logoImg, (width - lw) / 2, posterH - lh - 6, lw, lh);
-        ctx.shadowBlur = 0;
-      } else {
-        ctx.font = '700 34px "Space Grotesk", sans-serif';
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 12;
-        ctx.fillText(t.title || 'Movie', width / 2, posterH - 24);
-        ctx.shadowBlur = 0;
-      }
+      // Logo or Wordmark
+      try {
+        const logoImg = await loadImageSafe(t.logo);
+        ctx.textAlign = 'center';
+        if (logoImg) {
+          const maxLogoW = width * 0.72;
+          const maxLogoH = 70;
+          const ratio = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
+          const lw = logoImg.width * ratio;
+          const lh = logoImg.height * ratio;
+          ctx.shadowColor = 'rgba(0,0,0,0.95)';
+          ctx.shadowBlur = 12;
+          ctx.drawImage(logoImg, (width - lw) / 2, posterH - lh - 6, lw, lh);
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.font = '700 32px "Space Grotesk", sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(0,0,0,0.95)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(t.title || 'Movie', width / 2, posterH - 22);
+          ctx.shadowBlur = 0;
+        }
+      } catch {}
 
-      // Highlighted Theatre + Screen + Date & Time-Ago
-      const boxX = 24, boxY = posterH + 30, boxW = width - 48, boxH = 212;
-      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 22);
+      // Highlighted Theatre + Screen + Date + Time-Ago
+      const boxX = 20, boxY = posterH + 22, boxW = width - 40, boxH = 186;
+      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 20);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
       ctx.fill();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
@@ -1571,107 +1588,114 @@
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 23px "Plus Jakarta Sans", sans-serif';
-      const thLines = drawWrappedText(ctx, t.theatre || '', boxX + 18, boxY + 16, boxW - 36, 28, 2);
+      ctx.font = '800 21px "Plus Jakarta Sans", sans-serif';
+      const thLines = drawWrappedText(ctx, t.theatre || '', boxX + 16, boxY + 14, boxW - 32, 25, 2);
 
-      const pillY = boxY + 20 + thLines * 28 + 10;
-      ctx.font = '800 17px "Plus Jakarta Sans", sans-serif';
+      const pillY = boxY + 18 + thLines * 25 + 8;
+      ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
       const scrLabel = t.screen || 'SCREEN';
-      const scrW = Math.min(boxW - 36, ctx.measureText(scrLabel).width + 22);
-      drawRoundRect(ctx, boxX + 18, pillY, scrW, 32, 10);
+      const scrW = Math.min(boxW - 32, ctx.measureText(scrLabel).width + 20);
+      drawRoundRect(ctx, boxX + 16, pillY, scrW, 28, 9);
       ctx.fillStyle = accent;
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textBaseline = 'middle';
-      ctx.fillText(scrLabel, boxX + 29, pillY + 16);
+      ctx.fillText(scrLabel, boxX + 26, pillY + 14);
 
       const dateLabel = `${t.dateText || ''} ${t.year || ''}${t.time ? ' • ' + t.time : ''}`.trim();
-      const dateY = pillY + 40;
-      ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
-      const dateW = Math.min(boxW - 36, ctx.measureText(dateLabel).width + 22);
-      drawRoundRect(ctx, boxX + 18, dateY, dateW, 32, 10);
+      const dateY = pillY + 35;
+      ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+      const dateW = Math.min(boxW - 32, ctx.measureText(dateLabel).width + 20);
+      drawRoundRect(ctx, boxX + 16, dateY, dateW, 28, 9);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(dateLabel, boxX + 29, dateY + 16);
+      ctx.fillText(dateLabel, boxX + 26, dateY + 14);
 
       if (opts.showAgo !== false) {
-        const agoLabel = `Watched ${getRelativeTimeline(t.dateText, t.year)}`;
-        const agoY = dateY + 40;
-        ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-        ctx.fillText(agoLabel, boxX + 18, agoY + 10);
+        ctx.fillText(`Watched ${getRelativeTimeline(t.dateText, t.year)}`, boxX + 16, dateY + 42);
       }
 
       // Perforated line
-      const perfY = boxY + boxH + 22;
-      ctx.setLineDash([10, 9]);
+      const perfY = boxY + boxH + 18;
+      ctx.setLineDash([9, 8]);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(28, perfY);
-      ctx.lineTo(width - 28, perfY);
+      ctx.moveTo(24, perfY);
+      ctx.lineTo(width - 24, perfY);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Bottom Stub: Seats + Optional Booking ID + Optional QR + Corner Logo
-      const stubTop = perfY + 20;
-      const qrSize = opts.showQr !== false ? 116 : 0;
-      const qrX = width - qrSize - 26;
-      const textMaxW = opts.showQr !== false ? (qrX - 46) : (width - 52);
+      // Bottom Stub
+      const stubTop = perfY + 16;
+      const qrSize = hasQr ? 104 : 0;
+      const qrX = width - qrSize - 22;
+      const textMaxW = hasQr ? (qrX - 74) : (width - 96);
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = 'rgba(255,255,255,0.68)';
-      ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('SEATS', 28, stubTop);
+      ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('SEATS', 22, stubTop);
 
       const cleanSeats = cleanSeatString(t.seats) || 'General';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-      drawWrappedText(ctx, cleanSeats, 28, stubTop + 22, textMaxW, 27, 2);
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      drawWrappedText(ctx, cleanSeats, 22, stubTop + 20, textMaxW, 24, 2);
 
-      if (opts.showId !== false && t.bookingId) {
+      if (hasId) {
         ctx.fillStyle = 'rgba(255,255,255,0.78)';
-        ctx.font = '600 15px monospace';
-        drawWrappedText(ctx, String(t.bookingId), 28, stubTop + 82, textMaxW, 20, 1);
+        ctx.font = '600 14px monospace';
+        drawWrappedText(ctx, String(t.bookingId), 22, stubTop + 72, textMaxW, 18, 1);
       }
 
-      if (opts.showQr !== false) {
-        const qr = qrcode(0, 'M');
-        qr.addData(t.qrData || t.bookingId || t.title || 'TICKETER');
-        qr.make();
-        const count = qr.getModuleCount();
-        drawRoundRect(ctx, qrX, stubTop, qrSize, qrSize, 15);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        const pad = 8;
-        const cell = (qrSize - pad * 2) / count;
-        ctx.fillStyle = '#090d16';
-        for (let r = 0; r < count; r++) {
-          for (let col = 0; col < count; col++) {
-            if (qr.isDark(r, col)) {
-              ctx.fillRect(qrX + pad + col * cell, stubTop + pad + r * cell, cell + 0.5, cell + 0.5);
+      if (hasQr) {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(t.qrData || t.bookingId || t.title || 'TICKETER');
+          qr.make();
+          const count = qr.getModuleCount();
+          drawRoundRect(ctx, qrX, stubTop, qrSize, qrSize, 14);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          const pad = 7;
+          const cell = (qrSize - pad * 2) / count;
+          ctx.fillStyle = '#090d16';
+          for (let r = 0; r < count; r++) {
+            for (let col = 0; col < count; col++) {
+              if (qr.isDark(r, col)) {
+                ctx.fillRect(qrX + pad + col * cell, stubTop + pad + r * cell, cell + 0.5, cell + 0.5);
+              }
             }
           }
-        }
+        } catch {}
       }
 
-      // Corner TICKETER emblem tucked cleanly in bottom-left margin
-      drawCornerEmblem(ctx, 20, height - 52, 34);
+      drawCornerEmblem(ctx, width - 50, effectiveHeight - 48, 32);
 
       ctx.restore();
       return canvas;
     }
 
     async function shareCanvasBlob(canvas, fileName, shareTitle, shareText) {
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      let blob = null;
+      try {
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      } catch {}
+      if (!blob) {
+        const dataUrl = canvas.toDataURL('image/png');
+        const res = await fetch(dataUrl);
+        blob = await res.blob();
+      }
       const file = new File([blob], fileName, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ title: shareTitle, text: shareText, files: [file] });
       } else {
         const a = document.createElement('a');
-        a.href = canvas.toDataURL('image/png');
+        a.href = URL.createObjectURL(blob);
         a.download = fileName;
         a.click();
       }
@@ -1681,7 +1705,7 @@
       const orig = shareBtn.textContent;
       shareBtn.textContent = 'Sharing...';
       try {
-        const canvas = await renderTicketToCanvas(ticket, 540, 880, opts);
+        const canvas = await renderTicketToCanvas(ticket, 520, 780, opts);
         const safe = `${(ticket.title || 'ticket').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ticket.png`;
         await shareCanvasBlob(
           canvas,
@@ -1741,7 +1765,7 @@
       }
     });
 
-    // Vertical Story/Status Collage Builder (fits up to 10 tickets cleanly in a tall 2-column vertical canvas)
+    // Vertical Story Collage Builder (compact 2-column vertical story proportions)
     document.getElementById('generateCollageShareBtn').addEventListener('click', async () => {
       const btn = document.getElementById('generateCollageShareBtn');
       const selectedIds = [...document.querySelectorAll('.collage-chk:checked')].map(c => c.value);
@@ -1760,12 +1784,12 @@
       try {
         const cols = chosen.length === 1 ? 1 : 2;
         const rows = Math.ceil(chosen.length / cols);
-        const cardW = 360;
-        const cardH = 590;
-        const gap = 16;
-        const headerH = 84;
+        const cardW = 340;
+        const cardH = (!showQr && !showId) ? 430 : 510;
+        const gap = 14;
+        const headerH = 76;
         const outW = cols * cardW + (cols + 1) * gap;
-        const outH = headerH + rows * cardH + (rows + 1) * gap + 24;
+        const outH = headerH + rows * cardH + (rows + 1) * gap + 20;
 
         const outCanvas = document.createElement('canvas');
         outCanvas.width = outW;
@@ -1779,11 +1803,11 @@
         octx.fillRect(0, 0, outW, outH);
 
         octx.fillStyle = '#ffffff';
-        octx.font = '700 28px "Space Grotesk", sans-serif';
+        octx.font = '700 26px "Space Grotesk", sans-serif';
         octx.textAlign = 'center';
         octx.textBaseline = 'middle';
         const heading = (document.getElementById('collageHeadingInput').value.trim() || 'TICKETER STORY').toUpperCase();
-        octx.fillText(heading, outW / 2, headerH / 2 + 8);
+        octx.fillText(heading, outW / 2, headerH / 2 + 6);
 
         for (let i = 0; i < chosen.length; i++) {
           const tkCanvas = await renderTicketToCanvas(chosen[i], cardW, cardH, {
@@ -1798,7 +1822,7 @@
           octx.drawImage(tkCanvas, x, y);
         }
 
-        drawCornerEmblem(octx, outW - 52, outH - 52, 34);
+        drawCornerEmblem(octx, outW - 46, outH - 46, 30);
 
         const slug = heading.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'ticketer-story-collage';
         await shareCanvasBlob(outCanvas, `${slug}.png`, heading, `${chosen.length} tickets from TICKETER`);
